@@ -42,6 +42,27 @@ inline std::vector<Policy> proposals() {
     };
 }
 
+inline std::vector<Policy> openings() {
+    using enum Rule;
+    using enum Mode;
+    std::vector<Policy> field;
+    for (Mode mode : {Sequential, Rescue, Pairs}) {
+        std::string prefix = mode == Pairs ? "pair" : (mode == Rescue ? "save" : "plain");
+        for (int opening = 1; opening <= 5; ++opening) {
+            for (int gap = 0; gap <= 2; ++gap) {
+                if (gap > opening) continue;
+                field.push_back({prefix + std::to_string(opening) + std::to_string(gap),
+                                 gap, opening, gap, Basic, mode});
+            }
+        }
+        for (int h = 0; h <= 2; ++h)
+            field.push_back({prefix + "E" + std::to_string(h), h,h,h,Edges,mode});
+        field.push_back({prefix + "T", 1,3,1,Basic,mode,true});
+        field.push_back({prefix + "ET", 1,1,1,Edges,mode,true});
+    }
+    return field;
+}
+
 struct Memory {
     int main[2]{-1,-1};
     int pace = 0;
