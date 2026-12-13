@@ -1,5 +1,7 @@
 # Which number should I cross out?
 
+For Tall at the table, download [You roll](tall-you-roll.html) or [Someone else rolls](tall-they-roll.html). Open either HTML file in a browser to follow the diagram or print it.
+
 Start with `tall` if you want to decide one mark at a time. For ordinary marks, skip as few numbers from 4 through 10 as possible, at most one. On a tie add to the row with more crosses. If you're willing to plan ahead on your own roll, try `pairs`. Ask **what color move will I have left?** for each white choice. Against a mix of simulated playing styles at four players, switching from `tall` to `pairs` raised win share from 44.18% to 46.95%.
 
 [The rules](#one-roll) · [Choosing a tactic](#how-much-do-you-want-to-check) · [Worked decisions](#what-counts-as-a-skip) · [How sure are we?](#what-the-tournament-can-tell-you)
