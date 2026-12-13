@@ -27,7 +27,7 @@
     h1, h2, h3, strong, .brand { font-weight: 850; line-height: 1.1 }
     h1 { font-size: 2.45em; letter-spacing: -.04em }
     h2 { font-size: 1.5em; letter-spacing: -.025em }
-    h3 { font-size: 1.13em }
+    h3 { font-size: 1.13em; margin-bottom: .3em }
     .brand { gap: .5em; flex: none }
     .brand svg { width: 2.2em }
     .phases {
@@ -42,28 +42,34 @@
     .dice { gap: .18em; font-weight: bold; flex: none }
     .dice svg { width: 2.25em; height: 2.25em; color: var(--ink); transform: rotate(-8deg) }
     .dice svg + svg { transform: rotate(9deg) }
+
+    /* Each question leads right to a mark or down to the next question. */
     .path { background: #f1f7ff; padding-top: 1em }
-    .path > p { text-align: center; text-wrap: pretty }
+    .path > p { text-wrap: pretty }
+    .path > p:first-child { margin-bottom: 1em }
+    .path > p:last-child { margin-top: 1em; font-size: .94em }
+    .path b { display: block; color: #aa1830 }
+    .branch, .pass, .no { position: relative; padding-left: 1.6em }
+    .branch, .pass { padding-block: .22em }
     .branch {
       display: grid;
       grid-template-columns: 1fr 4em 1fr;
-      align-items: center;
+      align-items: start;
       gap: .75em;
-      position: relative;
-      padding-block: .22em;
-      padding-left: 1.6em;
     }
     .branch::before, .pass::before {
       content: "";
       position: absolute;
       left: 0;
+      top: .32em;
       width: .75em;
       height: .75em;
       background: white;
       border: .18em solid var(--ink);
       border-radius: 50%;
     }
-    .branch::after {
+    .pass::before { background: var(--ink) }
+    .branch::after, .no::before {
       content: "";
       position: absolute;
       left: .46em;
@@ -71,37 +77,36 @@
       bottom: 0;
       border-left: .16em solid;
     }
-    .branch:first-of-type::after { top: 50% }
-    .branch::before { z-index: 1 }
-    .branch strong, .pass strong { display: block; font-size: 1.22em; margin-bottom: .1em }
+    .branch::after { top: 1.3em }
+    .branch strong, .pass strong { display: block; font-size: 1.22em; margin-bottom: .1em; text-wrap: balance }
     .branch p:last-child strong { color: var(--green) }
-    .yes, .no { font-weight: 800; font-size: .9em; position: relative }
-    .yes { text-align: center; color: var(--green); border-bottom: .19em solid; padding-bottom: .1em }
-    .no { padding-left: 1.85em; line-height: 1.5 }
-    .no::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: .5em;
-      border-left: .19em solid;
-    }
+    .no { font-weight: 800; padding-bottom: .4em }
+    .yes { position: relative; font-weight: 800; font-size: .9em; text-align: center; color: var(--green); border-bottom: .19em solid }
     .yes::after, .no::after {
       content: "";
       position: absolute;
       border: .4em solid transparent;
     }
     .yes::after { right: -.6em; bottom: -.48em; border-left-color: currentColor }
-    .no::after { left: .2em; bottom: -.42em; border-top-color: currentColor }
-    .no:has(+ .branch)::after { bottom: .3em; border-width: .5em; left: .1em }
-    .pass { display: flex; align-items: center; position: relative; padding-left: 1.6em; margin-top: .6em }
-    .pass::before { background: var(--ink) }
-    .path > p:first-child { margin-bottom: 1.15em }
-    .path > p:last-child { margin-top: 1em; font-size: .94em }
+    .no::after { left: .14em; bottom: -.73em; border-top-color: currentColor }
+
     article { display: grid; gap: .8em; padding-bottom: 1.7em }
-    h3 { margin-bottom: .3em }
-    .row { display: grid; grid-template-columns: 4em repeat(11, 1fr); align-items: center; gap: .16em; margin: .25em 0; font-weight: 800 }
+    article p, figcaption { max-width: 70ch }
+    figcaption { margin-top: .45em }
+    .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3em }
+    .row {
+      display: grid;
+      grid-template-columns: 4em repeat(12, minmax(0, 1fr));
+      align-items: center;
+      gap: .14em;
+      max-width: 33em;
+      margin: .35em 0;
+      font-weight: 800;
+    }
+    .row small { display: block; font-size: .85em; font-weight: 600 }
+    .row div { line-height: 1.1 }
     .red { --stripe: var(--red); --tint: #ffe6eb }
+    .yellow { --stripe: #ad7700; --tint: #ffefad }
     .row span {
       position: relative;
       background: var(--tint);
@@ -111,7 +116,10 @@
       line-height: 1.8;
     }
     .row .pick { outline: .2em solid; outline-offset: -.11em; border-radius: 50%; background: white }
-    .row .old { color: transparent }
+    .row .old { color: rgb(24 41 74 / 30%) }
+    .row .gone { color: #505971; background: white; border-style: dotted; text-decoration: line-through }
+    .row .alt { border: .13em dashed; border-radius: 50% }
+    .row svg { width: .95em; height: 1em; vertical-align: -.1em }
     .old::before, .old::after, .hole::before {
       content: "";
       position: absolute;
@@ -119,18 +127,15 @@
       left: 8%;
       width: 84%;
       border-top: .23em solid var(--ink);
-      transform: rotate(-26deg);
+      transform: rotate(-45deg);
       border-radius: 50%;
     }
-    .old::after { transform: rotate(27deg) }
-    .hole::before { transform: rotate(-4deg); top: 83%; width: 60%; left: 20%; border-width: .14em }
-    figcaption { margin-top: .45em }
-    .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3em }
+    .old::after { transform: rotate(45deg) }
+    .hole::before { transform: none; top: 80%; width: 72%; left: 14%; border-radius: 0 }
     @media screen and (max-width: 52rem) {
       body { font-size: 1rem }
       header, .phases, .path, article { padding: 1em }
-      .notes { grid-template-columns: 1fr; gap: 1em }
-      .row { grid-template-columns: 3.4em repeat(11, 1fr); gap: .12em }
+      .row { gap: .1em }
     }
     @media screen and (max-width: 38rem) {
       header { padding-block: .8em }
@@ -138,25 +143,23 @@
       .brand { font-size: .85em }
       .brand svg { width: 1.8em }
       .phases { gap: .8em }
-      .phase { font-size: .94em }
-      .path { font-size: .94em }
-      .path > p { text-align: left }
-      .branch { grid-template-columns: 1fr 2.2em 1.05fr; gap: .55em; padding-left: 1.35em }
+      .phase, .path { font-size: .94em }
+      .notes { grid-template-columns: 1fr; gap: 1em }
+      .branch, .no, .pass { padding-left: 1.35em }
+      .branch { grid-template-columns: 1fr 2.2em 1.05fr; gap: .55em }
       .branch strong, .pass strong { font-size: 1.12em }
-      .no { padding-left: 1.5em }
-      .pass { padding-left: 1.35em }
-      .row { font-size: clamp(.77rem, 3.7vw, 1rem) }
-      .old::before { transform: rotate(-45deg) }
-      .old::after { transform: rotate(45deg) }
+      .row { font-size: clamp(.75rem, 3.6vw, 1rem) }
     }
     @page { margin: 11mm }
     @media print {
-      body { background: white; font-size: 10.5pt; print-color-adjust: exact }
+      body { background: white; font-size: 10pt; line-height: 1.24; print-color-adjust: exact }
       header, .phases, .path, article { padding: .8em 1em }
       .phases { color: var(--ink); background: white; border-block: 2px solid }
       .dice svg { outline: 1pt solid; border-radius: 25% }
       .notes { gap: 1em }
-      article { gap: .6em }
+      article { gap: .5em }
+      .row { margin: .2em 0 }
+      article p, figcaption { max-width: none }
     }
   </style>
 </head>
@@ -185,19 +188,19 @@
           <svg viewBox="0 0 40 40" fill="currentColor"><rect width="40" height="40" rx="9" fill="white"/><circle cx="11" cy="11" r="3.4"/><circle cx="29" cy="11" r="3.4"/><circle cx="11" cy="20" r="3.4"/><circle cx="29" cy="20" r="3.4"/><circle cx="11" cy="29" r="3.4"/><circle cx="29" cy="29" r="3.4"/></svg> +
           <svg viewBox="0 0 40 40" fill="white"><rect width="40" height="40" rx="9" fill="var(--red)"/><circle cx="11" cy="11" r="3.4"/><circle cx="29" cy="11" r="3.4"/><circle cx="11" cy="20" r="3.4"/><circle cx="29" cy="20" r="3.4"/><circle cx="11" cy="29" r="3.4"/><circle cx="29" cy="29" r="3.4"/></svg>
         </div>
-        <p><strong>Then color</strong>Try each white with each remaining color. Mark at most one sum in its color.</p>
+        <p><strong>Then color</strong>Add each white to each open color. Use that color's row.</p>
       </div>
     </div>
     <section class="path" aria-label="Tall decision diagram">
-      <p>Choose once per phase. Move right in open rows only. Stop at two or more closed rows.</p>
+      <p>One mark or pass per phase. Move right in open rows. Stop at two or more closed rows.</p>
       <div class="branch">
-        <p><strong>Can you lock?</strong>The last number needs 5 or more earlier crosses in its row.</p>
+        <p><strong>Can you lock?</strong>The last number needs 5+ earlier crosses in its row.</p>
         <span class="yes">Yes</span>
         <p><strong>Mark both.</strong>Last number + lock. Ignore holes. Prefer more crosses.</p>
       </div>
       <div class="no">No</div>
       <div class="branch">
-        <p><strong>Legal move with 0 or 1 hole?</strong>Count only newly skipped numbers from 4 through 10.</p>
+        <p><strong>Legal move with 0 or 1 hole?</strong>Count only new skips from 4 through 10.</p>
         <span class="yes">Yes</span>
         <p><strong>Fewest holes.</strong>On a tie, take the row with more crosses.</p>
       </div>
@@ -205,7 +208,7 @@
       <div class="branch">
         <p><strong>On color with no white mark?</strong></p>
         <span class="yes">Yes</span>
-        <p><strong>Rescue.</strong>Fewest holes, no limit. Tie? Fewer crosses. No legal color? Take −5.</p>
+        <p><strong>Rescue.</strong>Fewest holes, no limit. Tie? Fewer crosses. <b>No legal color? −5&nbsp;points.</b></p>
       </div>
       <div class="no">No</div>
       <div class="pass"><strong>Pass this phase.</strong></div>
@@ -213,33 +216,50 @@
     </section>
     <article>
       <h2>One roll, two marks in red</h2>
-      <p>Roll all remaining dice. Announce the white sum. Everyone may mark it once in any open row. You have red 2 through 5. The other rows are empty.</p>
+      <p>Roll the remaining dice. Announce the white sum. Everyone may mark it once in any open row. Only red has crosses here.</p>
       <figure>
-        <div class="row red" role="img" aria-label="Red. Previous crosses: 2, 3, 4, 5. New holes: 6. Mark: 7.">
-          Red<span class="old">2</span><span class="old">3</span><span class="old">4</span><span class="old">5</span><span class="hole">6</span><span class="pick">7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+        <div class="row red" role="img" aria-label="Red. Previous crosses: 2, 3, 4, 5. Would skip these holes: 6. Mark 7.">
+          <div>Red<small>1 hole</small></div>
+          <span class="old">2</span><span class="old">3</span><span class="old">4</span><span class="old">5</span><span class="hole">6</span><span class="pick">7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+          <span><svg viewBox="0 0 16 18" fill="currentColor"><rect x="1" y="7" width="14" height="10" rx="2"/><path d="M4 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
         </div>
-        <figcaption><strong>White 6 + 1 = 7.</strong> Skip the underlined 6. Mark the circled 7 for your fifth cross. Now you can lock.</figcaption>
+        <figcaption><strong>White 6 + 1 = 7.</strong> Skip the underlined 6. Red 7 gives you a fifth cross, enough to lock.</figcaption>
       </figure>
       <figure>
-        <div class="row red" role="img" aria-label="Red. Previous crosses: 2, 3, 4, 5, 7. New holes: 8, 9, 10. Mark: 12.">
-          Red<span class="old">2</span><span class="old">3</span><span class="old">4</span><span class="old">5</span><span>6</span><span class="old">7</span><span class="hole">8</span><span class="hole">9</span><span class="hole">10</span><span>11</span><span class="pick">12</span>
+        <div class="row red" role="img" aria-label="Red. Previous crosses: 2, 3, 4, 5, 7. Would skip these holes: 8, 9, 10. Mark 12 and the lock.">
+          <div>Red<small>3 holes</small></div>
+          <span class="old">2</span><span class="old">3</span><span class="old">4</span><span class="old">5</span><span class="gone">6</span><span class="old">7</span><span class="hole">8</span><span class="hole">9</span><span class="hole">10</span><span class="gone">11</span><span class="pick">12</span>
+          <span class="pick"><svg viewBox="0 0 16 18" fill="currentColor"><rect x="1" y="7" width="14" height="10" rx="2"/><path d="M4 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
         </div>
-        <figcaption><strong>White 6 + red 6 = 12.</strong> Reuse the white die. Take red 12 and the lock despite three new holes. Your five crosses become seven, worth 28 points instead of 15.</figcaption>
+        <figcaption><strong>White 6 + red 6 = 12.</strong> Reuse the 6. Take both circles despite three new holes. You go from 5 crosses to 7, worth 28 points instead of 15.</figcaption>
+      </figure>
+      <section>
+        <h3>How to rescue a blank roll</h3>
+        <p>You passed on white. Only these two 9s are legal on color. Each would leave five holes.</p>
+      </section>
+      <figure>
+        <div class="row red" role="img" aria-label="Red. Previous crosses: 2. Would skip these holes: 4, 5, 6, 7, 8. Pass on 9.">
+          <div>Red<small>5 holes</small></div>
+          <span class="old">2</span><span class="gone">3</span><span class="hole">4</span><span class="hole">5</span><span class="hole">6</span><span class="hole">7</span><span class="hole">8</span><span class="alt">9</span><span>10</span><span>11</span><span>12</span>
+          <span><svg viewBox="0 0 16 18" fill="currentColor"><rect x="1" y="7" width="14" height="10" rx="2"/><path d="M4 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+        </div>
+        <div class="row yellow" role="img" aria-label="Yellow. Previous crosses: none. Would skip these holes: 4, 5, 6, 7, 8. Mark 9.">
+          <div>Yellow<small>5 holes</small></div>
+          <span class="gone">2</span><span class="gone">3</span><span class="hole">4</span><span class="hole">5</span><span class="hole">6</span><span class="hole">7</span><span class="hole">8</span><span class="pick">9</span><span>10</span><span>11</span><span>12</span>
+          <span><svg viewBox="0 0 16 18" fill="currentColor"><rect x="1" y="7" width="14" height="10" rx="2"/><path d="M4 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+        </div>
+        <figcaption>Take <strong>yellow 9</strong> to spare the fuller row. Only the roller loses 5 points for passing twice. You can't go back to white.</figcaption>
       </figure>
       <div class="notes">
         <section>
           <h3>Why count holes?</h3>
-          <p>Move right only. Red and yellow go up, green and blue go down. Count skipped 4 through 10 from the last cross, or from the start. Even a free skip is lost forever. The edges come up less often on white. Fuller rows pay more. Your fifth cross adds 5 points, your third adds 3.</p>
+          <p>Red and yellow go up, green and blue go down. Count from your last cross or the left edge. Struck numbers are lost but cost no new holes. Edge sums are rarer on white. Fuller rows pay more. Your fifth cross adds 5 points, your third adds 3.</p>
         </section>
         <section>
-          <h3>Why rescue on color?</h3>
-          <p>Only the roller loses five points for passing twice. Say you passed white and only red 9 and yellow 9 are legal on color. Red has just 2, yellow is empty. Both cost five holes. Take yellow to spare the fuller row. You can't go back for a cheaper white.</p>
+          <h3>When to stop</h3>
+          <p>Several players can lock the same row on white. Close it for everyone and remove its die. Stop at two or more closed rows or anyone's fourth penalty. If white ends the game, skip color and the penalty. Otherwise check color on your updated sheet.</p>
         </section>
       </div>
-      <section>
-        <h3>When to stop</h3>
-        <p>Several players can lock the same row on white. Each lock closes that row for everyone. Remove its die. Check color on your updated sheet after all white choices. Stop immediately at two or more closed rows or anyone's fourth penalty. If white ends the game, skip color and the penalty. Highest total wins.</p>
-      </section>
     </article>
   </main>
 </body>
