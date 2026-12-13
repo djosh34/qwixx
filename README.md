@@ -1,5 +1,7 @@
 # Qwixx strategy study
 
+Tall cheat sheets: [You roll](tall-you-roll.html) or [Someone else rolls](tall-they-roll.html). On GitHub, use **Download raw file** and open the HTML in a browser. Each sheet works offline and prints on its own.
+
 [Start with the illustrated guide](GUIDE.md) to learn the rules, compare ten tactics on example rolls and see what the extra decisions bought in win share.
 
 This is a batch comparison of decisions, not a playable game. The [tournament tables](results/README.md) show how often each rule finished first in simulations. No human games went into the model. In particular, changing the opponents can change the answer much more than changing a tie rule.
