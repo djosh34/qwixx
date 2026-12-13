@@ -1,5 +1,7 @@
 # Qwixx strategy study
 
+[Start with the illustrated guide](GUIDE.md) to learn the rules, compare ten tactics on example rolls and see what the extra decisions bought in win share.
+
 This is a batch comparison of decisions, not a playable game. The [tournament tables](results/README.md) show how often each rule finished first in simulations. No human games went into the model. In particular, changing the opponents can change the answer much more than changing a tie rule.
 
 Against the equal mix with no simulated mistakes, `pairs` won 73.45%, 57.17%, 46.95% and 39.87% at two through five seats. Compared with `tall`, looking at both moves together added 2.49, 2.96, 2.77 and 2.43 percentage points. The extra penalty rule in `cap` added another 0.64 points at two, made no clear difference at three, and cost about a quarter point at four and five. The [paired margins](results/README.md#what-did-the-extra-decisions-buy) account for comparing all ten entries.
