@@ -1,0 +1,31 @@
+name: Tournament
+on:
+  workflow_dispatch:
+  push:
+    branches: ['validation/**']
+
+permissions:
+  contents: read
+
+jobs:
+  tables:
+    strategy:
+      matrix:
+        size: [2, 3, 4, 5]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -j2 check
+      - name: Run fresh tables
+        env:
+          SIZE: ${{ matrix.size }}
+        run: |
+          seed=$(python3 -c 'import secrets; print(secrets.randbits(64))')
+          echo "Seed: $seed"
+          time ./study "$SIZE" 400000 "$seed" > "$SIZE.csv"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tables-${{ matrix.size }}
+          path: ${{ matrix.size }}.csv
+          if-no-files-found: error
