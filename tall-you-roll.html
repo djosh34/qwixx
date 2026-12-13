@@ -75,11 +75,12 @@
 
     /* Decision diagram. A tag says who enters the line. "yes" points right into a picture
        of the cross, "no" points down to the next question. A white block ends the line. */
-    .gate, .shot .row::before, .no, .notes b, .end h2 { background: var(--fg); color: var(--bg) }
-    .gate { position: relative; display: inline-block; margin-top: .9rem; padding: .3rem .65rem .34rem; font: 700 .95rem/1.1 var(--text) }
-    .gate::after { content: ""; position: absolute; left: .5rem; top: 100%; border: solid transparent; border-width: .45rem .45rem 0; border-top-color: var(--fg) }
+    .shot .row::before, .no, .notes b, .end h2 { background: var(--fg); color: var(--bg) }
+    .gate { position: relative; display: inline-block; margin-top: .9rem; padding: 0 .15rem .3rem; border-bottom: .2rem solid; font: 700 1rem/1.1 var(--text) }
+    .gate::after { content: ""; position: absolute; left: .5rem; top: calc(100% + .2rem); border: solid transparent; border-width: .45rem .45rem 0; border-top-color: currentColor }
+    .ladder + .gate { margin-top: 1.6rem }
     .ladder { --x: .95rem; --line: .28rem; margin-top: 1.1rem; max-width: 34rem }
-    .gate + .ladder { margin-top: .6rem }
+    .gate + .ladder { margin-top: .75rem }
     .ladder > li { position: relative; padding: 0 0 2.15rem 2.45rem }
     .ladder > li::before {
       content: "";
@@ -104,8 +105,10 @@
     .ladder > .end { padding-bottom: 0 }
     .ladder > .end::before, .ladder > .end::after { content: none }
     .ladder h2 { font-size: clamp(1.85rem, 9vw, 2.2rem) }
-    .end h2 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem; margin-left: -2.45rem; padding: .32rem .8rem .38rem; border-radius: .35rem; font-size: 1.75rem }
+    .end h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem; margin-left: -2.45rem; padding: .32rem .8rem .38rem; font-size: 1.75rem }
     .end small { font: 400 .95rem/1.2 var(--text) }
+    .end b { margin-left: auto; font: 900 2.9rem/.78 var(--tall) }
+    .nb { white-space: nowrap }
     .shot { container-type: inline-size; margin-top: .5rem }
     .shot .row::before, .no { position: absolute; display: grid; place-items: center; font: 700 .85rem/1 var(--text) }
     .shot .row::before {
@@ -221,10 +224,10 @@
     .notes .both::before { right: calc(100% / var(--n) - .32rem) }
 
     /* The sheet of paper below the table. */
-    .more { padding: 0 var(--gutter) 2.5rem }
+    .more { container: page / inline-size; padding: 0 var(--gutter) 2.5rem }
     .key { display: flex; flex-wrap: wrap; gap: .45rem 1rem; padding-top: 1rem; font-size: .9rem; line-height: 1.15 }
     .key li { display: flex; align-items: center; gap: .4rem }
-    .key .row { --n: 1; width: 1.72em; margin: 0; border-radius: .4em; font-size: 1.1rem }
+    .key .row { --n: 1; width: 1.96em; margin: 0; padding: .3em; border-radius: .4em; font-size: 1.1rem }
     .key .row::after { content: none }
     .more > section { padding-top: 1.6rem }
     .more > section + section { margin-top: 2.2rem; padding-top: .9rem; border-top: .3rem solid }
@@ -267,6 +270,8 @@
 
     @media (min-width: 46rem) {
       :root { --gutter: 2.5rem }
+    }
+    @container page (min-width: 42rem) {
       .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; align-items: start }
       .steps { columns: 2; column-gap: 2.5rem }
     }
@@ -284,15 +289,6 @@
       .ladder h2 { font-size: 2.2rem }
       .cap, .pairs p { font-size: 1rem }
     }
-    /* The roller's quick sheet is long. On a wide screen it takes more of the window and
-       sets its two flows side by side, so the penalty is in view without scrolling. */
-    @media (min-width: 80rem) {
-      .wide { grid-template-columns: 3fr 2fr }
-      .wide .pairs { grid-template-columns: 1fr 1fr; gap: 0 2.5rem }
-      .wide .flows { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; align-items: start }
-      .wide .cols { display: block }
-      .wide .steps { columns: 1 }
-    }
 
     @page { margin: 7mm }
     @media print {
@@ -306,9 +302,10 @@
       .die { --edge: #000 }
       .die.red, .die.yellow, .die.green, .die.blue { --edge: none }
       .others .die { opacity: 1 }
+      .ladder, .gate { margin-left: .45rem }
       .ladder > li { padding-bottom: 2rem }
       .no { bottom: .2rem; height: 1.45rem }
-      .shot .row::before, .no, .notes span { font-size: .95rem }
+      .notes span { font-size: .95rem }
       .row .hole { box-shadow: inset 0 0 0 .1em #000 }
       .row .x::before, .row .x::after { border-top-width: .2em }
       .key .row { font-size: 1.05rem }
@@ -364,7 +361,7 @@
       <symbol id="swap" viewBox="0 0 16 16"><path d="M2 5.5h11M10 2l3.5 3.5L10 9M14 10.5H3M6 7l-3.5 3.5L6 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     </defs>
   </svg>
-  <main class="wide">
+  <main>
     <div class="quick">
       <header class="top">
         <p class="tactic">Qwixx, the Tall tactic</p>
@@ -391,8 +388,6 @@
           <p><b>White + color</b>That color's row. Only you.</p>
         </li>
       </ol>
-      <div class="flows">
-      <div>
       <p class="gate">Pair 1, then pair 2</p>
       <ol class="ladder" aria-label="Decision diagram for each pair">
         <li>
@@ -406,7 +401,7 @@
               <span class="l both" style="--from: 9; --to: 13"><b>cross both</b></span>
             </div>
           </div>
-          <p class="cap">Last number only, after 5 crosses.</p>
+          <p class="cap">Last number only, after 5 crosses. Two locks? More crosses, then higher row.</p>
           <span class="no">no</span>
         </li>
         <li>
@@ -420,16 +415,14 @@
               <span class="r" style="--from: 6; --to: 13"><b>cross here</b></span>
             </div>
           </div>
-          <p class="cap">Count skipped numbers from 4 to 10. Fewest holes first.</p>
-          <p class="cap">Tie? More crosses, then higher row <span class="order" role="img" aria-label="in the order red, yellow, green, blue"><i style="--c:var(--red)">1</i><i style="--c:var(--yellow)">2</i><i style="--c:var(--green)">3</i><i style="--c:var(--blue)">4</i></span>, then further left.</p>
+          <p class="cap">From your last cross, count skipped numbers 4 to 10. Fewest holes first.</p>
+          <p class="cap">Tie? More crosses, then higher row <span class="nb"><span class="order" role="img" aria-label="in the order red, yellow, green, blue"><i style="--c:var(--red)">1</i><i style="--c:var(--yellow)">2</i><i style="--c:var(--green)">3</i><i style="--c:var(--blue)">4</i></span>, then further left.</span></p>
           <span class="no">no</span>
         </li>
         <li class="end">
           <h2>Skip this pair</h2>
         </li>
       </ol>
-      </div>
-      <div>
       <p class="gate">Nothing crossed this turn</p>
       <ol class="ladder" aria-label="Decision diagram for a turn without a cross">
         <li>
@@ -439,7 +432,7 @@
               <span class="gone">2</span><span class="gone">3</span><span class="hole">4</span><span class="hole">5</span><span class="hole">6</span><span class="pick">7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span><svg><use href="#lock"/></svg></span>
             </div>
             <div class="notes">
-              <span class="l" style="--from: 1; --to: 6">holes, no limit</span>
+              <span class="c" style="--from: 3; --to: 6">any number</span>
               <span class="r" style="--from: 6; --to: 13"><b>cross here</b></span>
             </div>
           </div>
@@ -447,17 +440,15 @@
           <span class="no">no</span>
         </li>
         <li class="end">
-          <h2>Penalty, &minus;5 <span class="boxes" role="img" aria-label="Cross one of your four penalty boxes"><i class="x"></i><i></i><i></i><i></i></span></h2>
+          <h2>Penalty <span class="boxes" role="img" aria-label="Cross one of your four penalty boxes"><i class="x"></i><i></i><i></i><i></i></span> <b>&minus;5</b></h2>
         </li>
       </ol>
-      </div>
-      </div>
     </div>
 
     <div class="more">
       <ul class="key" aria-label="How to read a row">
         <li><div class="row red" aria-hidden="true"><span class="x">6</span></div>crossed</li>
-        <li><div class="row red" aria-hidden="true"><span class="gone">3</span></div>lost, not a hole</li>
+        <li><div class="row red" aria-hidden="true"><span class="gone">3</span></div>lost, no new hole</li>
         <li><div class="row red" aria-hidden="true"><span class="hole">7</span></div>a hole</li>
         <li><div class="row red" aria-hidden="true"><span class="maybe">9</span></div>a sum</li>
         <li><div class="row red" aria-hidden="true"><span class="pick">9</span></div>Tall crosses this</li>
@@ -554,7 +545,7 @@
               <i class="x"></i><i></i><i></i><i></i>
               <span>each</span> &minus;5
             </div>
-            <p>Cross nothing with either pair and you cross a penalty box. Only the roller can get one. The fourth box on any sheet ends the game at once.</p>
+            <p>Cross nothing with either pair and you cross a penalty box. Only the roller can get one. The fourth box on any sheet ends the game at once. So do two closed rows. If pair 1 ends the game, there is no pair 2 and no penalty.</p>
           </div>
         </div>
         <div class="cols">
@@ -572,7 +563,10 @@
           </div>
           <div class="rule">
             <h3>A lock counts twice</h3>
-            <p>You may cross a row's last number once the row has 5 crosses. Cross the lock beside it too. That makes two crosses. The row then closes for everyone and its die leaves the game. Several players may lock the same row on the same white sum. Two closed rows end the game at once. If pair 1 ends it, there is no pair 2 and no penalty.</p>
+            <div class="row red" role="img" aria-label="A red row with five crosses, then the 12 and the lock ringed">
+              <span class="x">2</span><span class="x">3</span><span class="gone">4</span><span class="x">5</span><span class="x">6</span><span class="gone">7</span><span class="x">8</span><span class="gone">9</span><span class="gone">10</span><span class="gone">11</span><span class="pick">12</span><span class="pick"><svg><use href="#lock"/></svg></span>
+            </div>
+            <p>You may cross a row's last number once the row has 5 crosses. Cross the lock beside it too. That makes two crosses. The row then closes for everyone and its die leaves the game. Several players may lock the same row on the same white sum.</p>
           </div>
         </div>
       </section>
@@ -607,15 +601,15 @@
           </figure>
           <figure>
             <h3>A rescue saves six points</h3>
-            <svg viewBox="0 -6 232 98" role="img" aria-label="A number line from minus 5 to plus 1. The penalty lands on minus 5, the rescue cross on plus 1, six points apart.">
-              <path d="M16 20v-7h156v7" fill="none" stroke="#000" stroke-width="2"/>
-              <text x="94" y="7" font-size="15" text-anchor="middle">6 points apart</text>
-              <path d="M16 28h130v22h-130z"/>
-              <path d="M146 28h26v22h-26z" fill="#ffc414"/>
-              <path d="M10 58h172M16 58v6M42 58v4M68 58v4M94 58v4M120 58v4M146 54v12M172 58v6" fill="none" stroke="#000" stroke-width="2"/>
-              <text x="81" y="45" font-size="15" text-anchor="middle" fill="#fff">penalty</text>
-              <text x="180" y="45" font-size="15">rescue</text>
-              <g font-size="16" text-anchor="middle"><text x="16" y="84">&minus;5</text><text x="146" y="84">0</text><text x="172" y="84">+1</text></g>
+            <svg viewBox="0 0 232 112" role="img" aria-label="A number line from minus 5 to plus 1. The penalty ends on minus 5, the rescue cross on plus 1, six points apart.">
+              <path d="M16 22v-7h156v7" fill="none" stroke="#000" stroke-width="2"/>
+              <text x="94" y="10" font-size="15" text-anchor="middle">6 points apart</text>
+              <path d="M16 28h130v20h-130z"/>
+              <path d="M146 52h26v20h-26z" fill="#ffc414"/>
+              <path d="M10 80h172M16 80v6M42 80v4M68 80v4M94 80v4M120 80v4M146 26v60M172 80v6" fill="none" stroke="#000" stroke-width="2"/>
+              <text x="81" y="43" font-size="15" text-anchor="middle" fill="#fff">penalty</text>
+              <text x="180" y="67" font-size="15">rescue</text>
+              <g font-size="16" text-anchor="middle"><text x="16" y="105">&minus;5</text><text x="146" y="105">0</text><text x="172" y="105">+1</text></g>
             </svg>
             <figcaption>The yellow 7 adds 1 point and avoids a 5 point penalty. It gives up five numbers, 2 to 6, and three of them count as holes. In green the same three holes would sit behind three crosses, in a row that is closer to a lock.</figcaption>
           </figure>

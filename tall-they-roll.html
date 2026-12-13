@@ -75,11 +75,12 @@
 
     /* Decision diagram. A tag says who enters the line. "yes" points right into a picture
        of the cross, "no" points down to the next question. A white block ends the line. */
-    .gate, .shot .row::before, .no, .notes b, .end h2 { background: var(--fg); color: var(--bg) }
-    .gate { position: relative; display: inline-block; margin-top: .9rem; padding: .3rem .65rem .34rem; font: 700 .95rem/1.1 var(--text) }
-    .gate::after { content: ""; position: absolute; left: .5rem; top: 100%; border: solid transparent; border-width: .45rem .45rem 0; border-top-color: var(--fg) }
+    .shot .row::before, .no, .notes b, .end h2 { background: var(--fg); color: var(--bg) }
+    .gate { position: relative; display: inline-block; margin-top: .9rem; padding: 0 .15rem .3rem; border-bottom: .2rem solid; font: 700 1rem/1.1 var(--text) }
+    .gate::after { content: ""; position: absolute; left: .5rem; top: calc(100% + .2rem); border: solid transparent; border-width: .45rem .45rem 0; border-top-color: currentColor }
+    .ladder + .gate { margin-top: 1.6rem }
     .ladder { --x: .95rem; --line: .28rem; margin-top: 1.1rem; max-width: 34rem }
-    .gate + .ladder { margin-top: .6rem }
+    .gate + .ladder { margin-top: .75rem }
     .ladder > li { position: relative; padding: 0 0 2.15rem 2.45rem }
     .ladder > li::before {
       content: "";
@@ -104,8 +105,10 @@
     .ladder > .end { padding-bottom: 0 }
     .ladder > .end::before, .ladder > .end::after { content: none }
     .ladder h2 { font-size: clamp(1.85rem, 9vw, 2.2rem) }
-    .end h2 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem; margin-left: -2.45rem; padding: .32rem .8rem .38rem; border-radius: .35rem; font-size: 1.75rem }
+    .end h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem; margin-left: -2.45rem; padding: .32rem .8rem .38rem; font-size: 1.75rem }
     .end small { font: 400 .95rem/1.2 var(--text) }
+    .end b { margin-left: auto; font: 900 2.9rem/.78 var(--tall) }
+    .nb { white-space: nowrap }
     .shot { container-type: inline-size; margin-top: .5rem }
     .shot .row::before, .no { position: absolute; display: grid; place-items: center; font: 700 .85rem/1 var(--text) }
     .shot .row::before {
@@ -221,10 +224,10 @@
     .notes .both::before { right: calc(100% / var(--n) - .32rem) }
 
     /* The sheet of paper below the table. */
-    .more { padding: 0 var(--gutter) 2.5rem }
+    .more { container: page / inline-size; padding: 0 var(--gutter) 2.5rem }
     .key { display: flex; flex-wrap: wrap; gap: .45rem 1rem; padding-top: 1rem; font-size: .9rem; line-height: 1.15 }
     .key li { display: flex; align-items: center; gap: .4rem }
-    .key .row { --n: 1; width: 1.72em; margin: 0; border-radius: .4em; font-size: 1.1rem }
+    .key .row { --n: 1; width: 1.96em; margin: 0; padding: .3em; border-radius: .4em; font-size: 1.1rem }
     .key .row::after { content: none }
     .more > section { padding-top: 1.6rem }
     .more > section + section { margin-top: 2.2rem; padding-top: .9rem; border-top: .3rem solid }
@@ -267,6 +270,8 @@
 
     @media (min-width: 46rem) {
       :root { --gutter: 2.5rem }
+    }
+    @container page (min-width: 42rem) {
       .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; align-items: start }
       .steps { columns: 2; column-gap: 2.5rem }
     }
@@ -284,15 +289,6 @@
       .ladder h2 { font-size: 2.2rem }
       .cap, .pairs p { font-size: 1rem }
     }
-    /* The roller's quick sheet is long. On a wide screen it takes more of the window and
-       sets its two flows side by side, so the penalty is in view without scrolling. */
-    @media (min-width: 80rem) {
-      .wide { grid-template-columns: 3fr 2fr }
-      .wide .pairs { grid-template-columns: 1fr 1fr; gap: 0 2.5rem }
-      .wide .flows { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; align-items: start }
-      .wide .cols { display: block }
-      .wide .steps { columns: 1 }
-    }
 
     @page { margin: 7mm }
     @media print {
@@ -306,9 +302,10 @@
       .die { --edge: #000 }
       .die.red, .die.yellow, .die.green, .die.blue { --edge: none }
       .others .die { opacity: 1 }
+      .ladder, .gate { margin-left: .45rem }
       .ladder > li { padding-bottom: 2rem }
       .no { bottom: .2rem; height: 1.45rem }
-      .shot .row::before, .no, .notes span { font-size: .95rem }
+      .notes span { font-size: .95rem }
       .row .hole { box-shadow: inset 0 0 0 .1em #000 }
       .row .x::before, .row .x::after { border-top-width: .2em }
       .key .row { font-size: 1.05rem }
@@ -403,7 +400,7 @@
               <span class="l both" style="--from: 9; --to: 13"><b>cross both</b></span>
             </div>
           </div>
-          <p class="cap">Last number only, after 5 crosses.</p>
+          <p class="cap">Last number only, after 5 crosses. Two locks? More crosses, then higher row.</p>
           <span class="no">no</span>
         </li>
         <li>
@@ -417,7 +414,7 @@
               <span class="r" style="--from: 8; --to: 13"><b>cross here</b></span>
             </div>
           </div>
-          <p class="cap">Count skipped numbers from 4 to 10. Fewest holes first.</p>
+          <p class="cap">From your last cross, count skipped numbers 4 to 10. Fewest holes first.</p>
           <p class="cap">Tie? More crosses, then higher row <span class="order" role="img" aria-label="in the order red, yellow, green, blue"><i style="--c:var(--red)">1</i><i style="--c:var(--yellow)">2</i><i style="--c:var(--green)">3</i><i style="--c:var(--blue)">4</i></span></p>
           <span class="no">no</span>
         </li>
@@ -430,7 +427,7 @@
     <div class="more">
       <ul class="key" aria-label="How to read a row">
         <li><div class="row red" aria-hidden="true"><span class="x">6</span></div>crossed</li>
-        <li><div class="row red" aria-hidden="true"><span class="gone">3</span></div>lost, not a hole</li>
+        <li><div class="row red" aria-hidden="true"><span class="gone">3</span></div>lost, no new hole</li>
         <li><div class="row red" aria-hidden="true"><span class="hole">7</span></div>a hole</li>
         <li><div class="row red" aria-hidden="true"><span class="maybe">9</span></div>the sum</li>
         <li><div class="row red" aria-hidden="true"><span class="pick">9</span></div>Tall crosses this</li>
