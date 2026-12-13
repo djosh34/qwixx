@@ -1,7 +1,6 @@
 #include "study.hpp"
 #include <charconv>
 #include <iostream>
-#include <string_view>
 
 namespace {
 struct Moment {
@@ -9,33 +8,87 @@ struct Moment {
     void add(double x) { sum += x; squares += x * x; }
 };
 
-void compare(const std::vector<Policy>& field, int size, int games, Random& rng,
-             std::string_view pool, int error, bool paired) {
-    int n = int(field.size());
-    std::vector<double> shares(n);
-    std::vector<Moment> results(n * n);
-    for (int k = 0; k < games; ++k) {
-        Player others[4]{};
-        for (int i = 0; i < size - 1; ++i) {
-            if (pool == "field") others[i] = {&field[rng.below(n)]};
-            else if (pool == "mix") others[i] = {&styles[rng.below(3)], error};
-            else for (const Policy& s : styles) if (s.name == pool) others[i] = {&s, error};
+struct Batch {
+    int size;
+    int games;
+    uint64_t seed;
+    Random rng{seed};
+
+    void emit(std::string_view pool, int error, Policy p, std::string_view versus,
+              int count, Moment m) const {
+        std::cout << seed << ',' << size << ',' << pool << ',' << error << ',' << name(p) << ','
+                  << versus << ',' << count << ',' << m.sum << ',' << m.squares << '\n';
+    }
+
+    void compare(std::string_view pool, int error) {
+        constexpr int n = std::size(field);
+        Moment results[n][n]{};
+        for (int k = 0; k < games; ++k) {
+            Player others[4]{};
+            for (int i = 0; i < size - 1; ++i) {
+                if (pool == "field") others[i] = {field[rng.below(n)]};
+                else if (pool == "mix") others[i] = {styles[rng.below(std::size(styles))], error};
+                else for (Policy s : styles) if (name(s) == pool) others[i] = {s, error};
+            }
+            // Replay one table for every candidate. Each paired difference is a
+            // single observation, not two independent results.
+            uint64_t rolls = rng.next();
+            double shares[n];
+            for (int i = 0; i < n; ++i) {
+                shares[i] = sample(size, field[i], others, rolls);
+                results[i][i].add(shares[i]);
+                for (int j = 0; j < i; ++j) results[i][j].add(shares[i] - shares[j]);
+            }
         }
-        uint64_t seed = rng.next();
-        for (int i = 0; i < n; ++i) {
-            shares[i] = sample(size, {&field[i]}, others, seed);
-            results[i*n+i].add(shares[i]);
-            if (paired) for (int j = 0; j < i; ++j) results[i*n+j].add(shares[i] - shares[j]);
+        for (int i = 0; i < n; ++i) for (int j = 0; j <= i; ++j)
+            emit(pool, error, field[i], i == j ? "" : name(field[j]), games, results[i][j]);
+    }
+
+    void duels() {
+        for (Policy a : field) for (Policy b : field) {
+            if (a <= b) continue;
+            Player opponent{b};
+            Moment wins;
+            for (int k = 0; k < games; ++k) wins.add(sample(2, a, &opponent, rng.next()));
+            emit("duel", 0, a, name(b), games, wins);
         }
     }
-    for (int i = 0; i < n; ++i) {
-        for (int j = paired ? 0 : i; j <= i; ++j) {
-            const auto& m = results[i*n+j];
-            std::cout << size << ',' << pool << ',' << error << ',' << field[i].name << ','
-                      << (i == j ? "" : field[j].name) << ',' << games << ',' << m.sum << ',' << m.squares << '\n';
+
+    void slips(Policy p, Policy fallback) {
+        int count = games / 10;
+        Moment regular, slipped, delta;
+        for (int k = 0; k < count; ++k) {
+            Player others[4]{};
+            for (int i = 0; i < size - 1; ++i) others[i] = {styles[rng.below(std::size(styles))], 5};
+            uint64_t rolls = rng.next();
+            double a = sample(size, p, others, rolls);
+            double b = sample(size, p, others, rolls, true, fallback);
+            regular.add(a);
+            slipped.add(b);
+            delta.add(b - a);
         }
+        emit("normal", 5, p, "", count, regular);
+        emit("slipped", 5, p, "", count, slipped);
+        emit("change", 5, p, name(fallback), count, delta);
     }
-}
+
+    void run() {
+        using enum Policy;
+        for (int error : {0, 10}) {
+            for (Policy style : styles) compare(name(style), error);
+            compare("mix", error);
+        }
+        compare("field", 0);
+        if (size == 2) duels();
+        slips(Tall, Top);
+        slips(Rescue, Tall);
+        slips(Double, Rescue);
+        slips(Chain, Double);
+        slips(PairTop, Top);
+        slips(Pairs, Tall);
+        slips(Cap, Pairs);
+    }
+};
 
 template<class T> bool parse(std::string_view arg, T& out) {
     auto end = arg.data() + arg.size();
@@ -45,21 +98,16 @@ template<class T> bool parse(std::string_view arg, T& out) {
 }
 
 int main(int argc, char** argv) {
-    int games;
+    int size, games;
     uint64_t seed;
-    if ((argc != 3 && argc != 4) || !parse(argv[1], games) || games < 2 || !parse(argv[2], seed)) {
-        std::cerr << "usage: study GAMES_PER_CELL SEED [openings|refine|doubles]\n";
+    if (argc != 4 || !parse(argv[1], size) || size < 2 || size > 5 ||
+        !parse(argv[2], games) || games < 20 || !parse(argv[3], seed)) {
+        std::cerr << "usage: study PLAYERS(2..5) GAMES_PER_CELL(>=20) SEED\n";
         return 1;
     }
-    Random rng{seed};
-    std::cout.precision(16);
-    std::cout << "players,pool,error,policy,versus,games,sum,squares\n";
-    std::string_view stage = argc == 4 ? argv[3] : "ideas";
-    auto field = stage == "doubles" ? doubles() : stage == "refine" ? refine() : stage == "openings" ? openings() : proposals();
-    for (int size = 2; size <= 5; ++size) {
-        compare(field, size, games, rng, "mix", 5, false);
-        compare(field, size, games, rng, "field", 0, false);
-    }
+    std::cout.precision(17);
+    std::cout << "seed,players,pool,error,policy,versus,games,sum,squares\n";
+    Batch{size, games, seed}.run();
     std::cout.flush();
     return !std::cout;
 }

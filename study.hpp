@@ -2,16 +2,9 @@
 
 #include "policies.hpp"
 
-inline const Policy styles[] = {
-    {"cautious", 1, 2, 1},
-    {"closer", 2, 3, 3, Rule::Closer},
-    {"eager", 10, 10, 10}
-};
-
 struct Player {
-    const Policy* policy;
+    Policy policy;
     int error = 0;
-    Memory memory{};
 };
 
 // A mistake replaces this decision with a uniformly chosen legal mark or pass.
@@ -20,38 +13,39 @@ inline Mark mistake(const Options& moves, uint64_t seed) {
     return k == moves.size ? Mark{} : moves.marks[k];
 }
 
-inline bool turn(Table& t, Player players[], int roller, Roll dice, Random& noise) {
+inline bool turn(Table& t, const Player players[], int roller, Roll dice, Random& noise) {
     Mark white[5];
     auto choose = [&](int i, bool first) {
-        Player& player = players[i];
-        Decision d{*player.policy, t, i, player.memory, dice};
-        if (first) d.observe(player.memory, i == roller);
-        uint64_t seed = noise.next();
-        if (player.error && Random{seed}.below(100) < player.error)
-            return mistake(choices(t, t.sheets[i], dice, first), seed ^ 1234567);
-        return first ? d.white(i == roller) : d.color(!white[i].pos);
+        const Sheet& s = t.sheets[i];
+        Decision d{players[i].policy, t, dice};
+        Random draw{noise.next()};
+        if (players[i].error && draw.below(100) < players[i].error)
+            return mistake(choices(t, s, dice, first), draw.state);
+        return first ? d.white(s, i == roller) : d.color(s, !white[i].pos);
     };
-    auto apply = [&](int i, Mark m) {
-        t.apply(i, m);
-        int& first = players[i].memory.main[m.row / 2];
-        if (m.pos && first < 0) first = m.row;
-    };
+    // All white choices read the same pre-roll state. Co-locks count for each
+    // eligible player, but a color is removed only once.
     for (int i = 0; i < t.size; ++i) white[i] = choose(i, true);
-    for (int i = 0; i < t.size; ++i) apply(i, white[i]);
+    for (int i = 0; i < t.size; ++i) t.apply(i, white[i]);
     if (t.ended()) return true;
     Mark color = choose(roller, false);
-    apply(roller, color);
+    t.apply(roller, color);
     if (!white[roller].pos && !color.pos) ++t.sheets[roller].misses;
     return t.ended() || t.sheets[roller].misses == 4;
 }
 
-inline double sample(int size, Player focal, const Player opponents[], uint64_t seed) {
+inline double sample(int size, Policy focal, const Player opponents[], uint64_t seed,
+                     bool slips = false, Policy fallback = Policy::Top) {
     Random rng{seed};
     Random noise{rng.next()};
+    Random forget{seed ^ 0x4ab0134971dfd82eULL};
     int roller = rng.below(size);
     Table t{size};
-    Player players[5]{focal};
+    Player players[5]{};
     for (int i = 1; i < size; ++i) players[i] = opponents[i - 1];
-    while (!turn(t, players, roller, rng.roll(), noise)) roller = (roller + 1) % size;
-    return t.share(0);
+    do {
+        players[0].policy = slips && forget.below(100) < 5 ? fallback : focal;
+        if (turn(t, players, roller, rng.roll(), noise)) return t.share(0);
+        roller = (roller + 1) % size;
+    } while (true);
 }

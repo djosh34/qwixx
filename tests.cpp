@@ -27,7 +27,7 @@ void rules() {
 }
 
 void timing() {
-    Player players[4]{{&styles[2]}, {&styles[2]}, {&styles[2]}, {&styles[2]}};
+    Player players[4]{{Policy::Eager}, {Policy::Eager}, {Policy::Eager}, {Policy::Eager}};
     Random noise{9};
     Table t{4};
     t.closed = 8;
@@ -54,18 +54,34 @@ void timing() {
 }
 
 void decisions() {
-    Memory mem;
+    using enum Policy;
     Table t{2};
-    t.sheets[0] = Sheet{{4,3},{4,3}};
-    for (const Policy& p : proposals()) {
-        Decision d{p, t, 0, mem, {2,4,{4,6,1,1}}};
-        Mark w = d.white(true);
-        if (p.name == "reserve") check(w.row == 1 && w.pos == 5, "reserve red 6");
-        if (p.name == "one") check(w.row == 0 && w.pos == 5, "flat one uses smallest gap");
-        if (p.name == "guard") check(!d.fits(t.sheets[0], {0,6}), "do not skip six");
-        if (p.name == "edges") check(d.fits({}, {0,4}) && !d.fits({}, {0,5}), "free edges");
-        if (p.name == "gates") check(d.breaks_ladder({}, {0,7}) && !d.breaks_ladder({}, {0,6}), "five reachable");
-    }
+    Roll dice{3,3,{3,1,1,1}};
+    Sheet s{{4,3},{4,3}};
+    check(Decision{Chain,t,dice}.white(s, true).row == 1, "protect red 6");
+    check(Decision{Chain,t,dice}.white(s, false).row == 0, "passive does not inspect colors");
+    check(Decision{Pairs,t,dice}.white(s, true).row == 1, "two marks beat one");
+    check(Decision{Rescue,t,dice}.white(s, true).row == 0, "choose white without planning pairs");
+    Decision edge{Top,t,dice};
+    check(edge.fits({}, {0,4}) && !edge.fits({}, {0,5}), "free edges");
+    check(edge.cost(Sheet{{7}}, {0,10}) == 2, "count skipped nine and ten");
+    check(edge.cost(Sheet{{8}}, {0,11}) == 1, "do not count eleven");
+    check(!Decision{Flat,t,dice}.fits({}, {0,4}) && Decision{Open,t,dice}.fits({}, {0,4}), "opening exception");
+    s = Sheet{{4,4},{2,4}};
+    check(edge.white(s, false).row == 0 && Decision{Tall,t,dice}.white(s, false).row == 1, "height tie break");
+    s = Sheet{{2,3},{2,3}};
+    dice = {2,3,{4,1,1,1}};
+    check(Decision{Double,t,dice}.white(s, true).row == 0 && Decision{Tall,t,dice}.white(s, true).row == 1,
+          "red 5 allows red 6 even though yellow 5 costs less");
+    s = Sheet{{0,0,10,10},{0,0,4,4}};
+    dice = {4,4,{5,5,1,1}};
+    check(Decision{Pairs,t,dice}.white(s, true).pos == 7, "rescue on white");
+    check(!Decision{Cap,t,dice}.white(s, true).pos && !Decision{Cap,t,dice}.color(s,true).pos, "decline expensive rescue");
+    s.misses = 3;
+    check(Decision{Cap,t,dice}.white(s, true).pos == 7, "avoid fourth miss");
+    Player others[2]{{Cautious,10},{Closer,10}};
+    for (uint64_t seed = 0; seed < 100; ++seed)
+        check(sample(3, Pairs, others, seed) == sample(3, Pairs, others, seed, true, Pairs), "paired streams");
 }
 }
 
