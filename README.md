@@ -2,6 +2,8 @@
 
 This is a batch comparison of decisions, not a playable game. The [tournament tables](results/README.md) show how often each rule finished first in simulations. No human games went into the model. In particular, changing the opponents can change the answer much more than changing a tie rule.
 
+Against the equal mix with no simulated mistakes, `pairs` won 73.45%, 57.17%, 46.95% and 39.87% at two through five seats. Compared with `tall`, looking at both moves together added 2.49, 2.96, 2.77 and 2.43 percentage points. The extra penalty rule in `cap` added another 0.64 points at two, made no clear difference at three, and cost about a quarter point at four and five. The [paired margins](results/README.md#what-did-the-extra-decisions-buy) account for comparing all ten entries.
+
 ## What the entries do
 
 Read [Gamewright's English rules](https://gamewright.com/pdfs/Rules/QwixxTM-RULES.pdf) for legal moves. These are the choices under test:
@@ -64,6 +66,8 @@ margin = sqrt(2 v L / n) + 7 w L / (3 (n - 1))
 This applies [Maurer and Pontil, theorem 4](https://arxiv.org/abs/0907.3740) to both tails after rescaling. Use width one for shares and two for differences. A union bound covers 36 settings times 55 estimates, 45 duels and 84 slip estimates. It still applies when we pick the observed leader after looking at every result. The table compares each alternative directly with that leader using unrounded paired bounds. A difference that includes zero does not prove a tie. These margins describe random tables under the stated assumptions, not model error or human opponents.
 
 ## Reproduce the study
+
+The four files in `results/` came from [GitHub Actions run 49116067290](https://github.com/djosh34/qwixx/actions/runs/49116067290) at `e1e2898`. The [short local screens](https://github.com/djosh34/qwixx/issues/8) used different seeds. We chose the ten entries before the tournament.
 
 Use a C++20 compiler, Make and Python 3.9 or later. No extra libraries are needed.
 
