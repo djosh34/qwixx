@@ -8,7 +8,7 @@
 
 enum class Rule {
     Basic, Guard, Main, FixedMain, Read, ReadAlways, Rare, Fast, FixedFast,
-    Reserve, Edges, Short, Ready, Fewest, Near, Reroute, Protect, First, Ladder, Gates, Watch, Clock, Combined, Keepers, TwoOnly,
+    Reserve, Edges, Short, Ready, Fewest, Near, Reroute, Protect, First, Double, Chain, Ladder, Gates, Watch, Clock, Combined, Keepers, TwoOnly,
     Last, Hot, Closer
 };
 enum class Mode { Sequential, Rescue, Pairs };
@@ -82,6 +82,24 @@ inline std::vector<Policy> refine() {
             field.push_back({prefix + "protect",1,1,1,Protect,mode});
         }
     }
+    return field;
+}
+
+inline std::vector<Policy> doubles() {
+    using enum Rule;
+    using enum Mode;
+    std::vector<Policy> field;
+    for (Mode mode : {Sequential, Rescue}) {
+        std::string prefix = mode == Rescue ? "R" : "S";
+        for (auto [name, rule] : {std::pair{"edges",Edges}, {"double",Double}, {"chain",Chain}}) {
+            for (bool simple : {true,false}) {
+                field.push_back({prefix + name + (simple ? "Top" : ""),1,1,1,rule,mode,simple});
+                field.push_back({prefix + name + (simple ? "T3" : "3"),1,1,1,rule,mode,simple,3});
+            }
+        }
+    }
+    field.push_back({"pairs",1,1,1,Edges,Pairs});
+    field.push_back({"pairs3",1,1,1,Edges,Pairs,false,3});
     return field;
 }
 
@@ -257,6 +275,25 @@ struct Decision {
         Mark w = best(s, true);
         if (!active || w.lock()) return w;
         if (p.mode == Mode::Pairs) return pair_white(s);
+        if (w.pos && (p.rule == Rule::Double || p.rule == Rule::Chain)) {
+            Mark chain;
+            for (Mark candidate : choices(t,s,dice,true)) {
+                if (!fits(s,candidate)) continue;
+                Sheet after = s;
+                after.add(candidate);
+                for (int x : {dice.a, dice.b}) {
+                    int r = candidate.row, sum = x + dice.color[r];
+                    Mark c{r, r < 2 ? sum - 1 : 13 - sum};
+                    if (after.legal(c) && (c.lock() || fits(after,c)) && rank(s,candidate,false) < rank(s,chain,false)) chain = candidate;
+                }
+            }
+            if (chain.pos) return chain;
+            if (p.rule == Rule::Chain) {
+                Mark c = best(s, false);
+                Mark other = best(s, true, false, c);
+                if (other.pos || (c.pos && (c.lock() || gap(s,c) < gap(s,w)))) return other;
+            }
+        }
         if (w.pos && (p.rule == Rule::Reroute || p.rule == Rule::Protect)) {
             Mark c = best(s, false);
             Mark other = best(s, true, false, c);
