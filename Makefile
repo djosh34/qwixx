@@ -6,3 +6,4 @@ study tests: %: %.cpp study.hpp policies.hpp model.hpp
 .PHONY: check
 check: tests study
 	./tests
+	python3 -m unittest

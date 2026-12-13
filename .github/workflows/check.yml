@@ -1,0 +1,13 @@
+name: Checks
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -j2 check
+      - name: Verify the published estimates
+        if: hashFiles('results/README.md') != ''
+        run: python3 report.py | diff -u results/README.md -
