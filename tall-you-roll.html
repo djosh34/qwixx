@@ -6,261 +6,594 @@
   <title>Qwixx Tall tactic | You roll</title>
   <style>
     :root {
-      --ink: #18294a;
-      --red: #cc3449;
-      --yellow: #ffcf38;
-      --green: #00755b;
-      --blue: #205aca;
+      --ink: #000;
+      --paper: #fff;
+      --grey: #595959;
+      --red: #e0243a;
+      --red-deep: #9c0f22;
+      --yellow: #ffc414;
+      --yellow-deep: #9a6a00;
+      --green: #0a9a55;
+      --green-deep: #05653a;
+      --blue: #1e5fe0;
+      --blue-deep: #113c9a;
+      --tall: "Big Shoulders Display", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+      --text: "Sofia Sans", system-ui, sans-serif;
+      --gutter: 1rem;
     }
     * { box-sizing: border-box }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
     body {
       margin: 0;
       color: var(--ink);
-      background: #e8eff6;
-      font: 1.125rem/1.35 Cantarell, system-ui, sans-serif;
+      background: var(--paper);
+      font: 1.0625rem/1.4 var(--text);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
-    main { max-width: 56rem; margin: auto; background: white }
-    header, .phases, .path, article { padding: 1.25em 2em }
-    header, .brand, .phase, .dice { display: flex; align-items: center }
-    header { justify-content: space-between; gap: .6em; padding-block: 1em }
-    h1, h2, h3, p, figure { margin: 0 }
-    h1, h2, h3, strong, .brand { font-weight: 850; line-height: 1.1 }
-    h1 { font-size: 2.45em; letter-spacing: -.04em }
-    h2 { font-size: 1.5em; letter-spacing: -.025em }
-    h3 { font-size: 1.13em; margin-bottom: .3em }
-    .brand { gap: .5em; flex: none }
-    .brand svg { width: 2.2em }
-    .phases {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20em), 1fr));
-      gap: 1em;
-      background: var(--ink);
-      color: white;
-    }
-    .phase { gap: 1em; line-height: 1.25 }
-    .phase strong { display: block; font-size: 1.25em; margin-bottom: .15em }
-    .dice { gap: .18em; font-weight: bold; flex: none }
-    .dice svg { width: 2.25em; height: 2.25em; color: var(--ink); transform: rotate(-8deg) }
-    .dice svg + svg { transform: rotate(9deg) }
+    h1, h2, h3, p, ol, ul, figure { margin: 0; padding: 0 }
+    ol, ul { list-style: none }
+    h1, h2, h3, .tall { font-family: var(--tall); font-weight: 800; line-height: .92 }
 
-    /* Each question leads right to a mark or down to the next question. */
-    .path { background: #f1f7ff; padding-top: 1em }
-    .path > p { text-wrap: pretty }
-    .path > p:first-child { margin-bottom: 1em }
-    .path > p:last-child { margin-top: 1em; font-size: .94em }
-    .path b { display: block; color: #aa1830 }
-    .branch, .pass, .no { position: relative; padding-left: 1.6em }
-    .branch, .pass { padding-block: .22em }
-    .branch {
-      display: grid;
-      grid-template-columns: 1fr 4em 1fr;
-      align-items: start;
-      gap: .75em;
+    /* Dice. The face sits on a darker side so each die reads as a solid cube. */
+    .die { width: 3.1rem; height: auto; flex: none; --face: #fff; --side: #b4b4b4; --pip: #000; --edge: none; --dash: none }
+    .side { fill: var(--side); stroke: var(--edge); stroke-width: 2 }
+    .face { fill: var(--fill, var(--face)); stroke: var(--edge); stroke-width: 2; stroke-dasharray: var(--dash) }
+    .pips { fill: var(--pip) }
+    .die.red { --face: var(--red); --side: var(--red-deep); --pip: #fff }
+    .die.yellow { --face: var(--yellow); --side: var(--yellow-deep) }
+    .die.green { --face: var(--green); --side: var(--green-deep); --pip: #fff }
+    .die.blue { --face: var(--blue); --side: var(--blue-deep); --pip: #fff }
+    .die.ghost { --edge: var(--face); --pip: var(--face); --fill: none; --side: none; --dash: 5 5 }
+    .sprite { position: absolute; width: 0; height: 0 }
+    .roll { display: flex; align-items: center; gap: .5rem }
+    .roll .tall { font-size: 3rem }
+    .roll .sum { font-size: 4.4rem; font-weight: 900; margin-left: .1rem }
+
+    /* The quick sheet. Black table, white dice, white pencil actions. */
+    .quick { --bg: var(--ink); --fg: var(--paper); --dim: #cfcfcf; background: var(--bg); color: var(--fg); padding: 1rem var(--gutter) 1.6rem }
+    .tactic { font-size: .9rem; color: var(--dim) }
+    h1 { font-size: clamp(3.6rem, 19.5vw, 6rem); font-weight: 900; margin: .1em 0 .2em -.03em; text-wrap: balance }
+    .table { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem }
+    .others { display: grid; grid-template-columns: repeat(4, 1.45rem); gap: .25rem; color: var(--dim); font-size: .8rem; line-height: 1.15 }
+    .others .die { width: 100% }
+    .others span { grid-column: 1 / -1 }
+    .lead { margin-top: .6rem; max-width: 30em; text-wrap: pretty }
+
+    .pairs { display: grid; gap: .7rem }
+    .pairs li { display: grid; grid-template-columns: 1.3rem auto 1fr; align-items: center; gap: .7rem }
+    .pairs .n { font: 900 2.7rem/1 var(--tall) }
+    .pairs .die { width: 2.5rem }
+    .pairs .roll { gap: .35rem }
+    .pairs .roll .tall { font-size: 2rem }
+    .pairs p { color: var(--dim); font-size: .95rem; line-height: 1.2 }
+    .pairs b { display: block; margin-bottom: .15rem; color: var(--fg); font: 800 1.4rem/1 var(--tall) }
+
+    /* Decision diagram. The white line runs down through "no". Each "yes" turns off to the right. */
+    .ladder { --x: .6rem; --line: .3rem; margin-top: 1.5rem }
+    .ladder > li { position: relative; padding: 0 0 1.15rem 1.9rem }
+    .ladder > li::before {
+      content: "";
+      position: absolute;
+      left: calc(var(--x) - var(--line) / 2);
+      top: .5rem;
+      bottom: -.5rem;
+      width: var(--line);
+      background: currentColor;
     }
-    .branch::before, .pass::before {
+    .ladder > li::after {
       content: "";
       position: absolute;
       left: 0;
-      top: .32em;
-      width: .75em;
-      height: .75em;
-      background: white;
-      border: .18em solid var(--ink);
+      top: .22rem;
+      width: calc(var(--x) * 2);
+      height: calc(var(--x) * 2);
+      border: var(--line) solid;
       border-radius: 50%;
+      background: var(--bg);
     }
-    .pass::before { background: var(--ink) }
-    .branch::after, .no::before {
+    .ladder > li:last-child { padding-bottom: 0 }
+    .ladder > li:last-child::before { content: none }
+    .ladder > .end::after { background: currentColor }
+    .ladder h2 { font-size: clamp(1.9rem, 10.2vw, 2.35rem) }
+    .when { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin-top: .5rem; color: var(--dim); font-size: .95rem; line-height: 1.25 }
+    .when .row { flex: none }
+    .when p { flex: 1 1 8.5rem }
+    .yes {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      margin: 1.2rem 0 0 1.7rem;
+      padding: .5rem .7rem;
+      border-radius: .5rem;
+      background: var(--fg);
+      color: var(--bg);
+      font: 800 clamp(1.3rem, 6.6vw, 1.6rem)/1 var(--tall);
+    }
+    .yes::before {
       content: "";
       position: absolute;
-      left: .46em;
+      left: calc(-3.6rem + var(--x) - var(--line) / 2);
+      bottom: calc(50% - var(--line) / 2);
+      width: calc(3.6rem - var(--x));
+      height: 2.2rem;
+      border: solid var(--fg);
+      border-width: 0 0 var(--line) var(--line);
+      border-bottom-left-radius: 1.2rem;
+    }
+    .yes::after {
+      content: "yes";
+      position: absolute;
+      left: -2.25rem;
+      bottom: calc(50% + .4rem);
+      color: var(--fg);
+      font: 800 1.05rem/1 var(--tall);
+    }
+    .yes svg { width: 1.35rem; height: 1.35rem; flex: none }
+    .no { margin: .75rem 0 0 -.6rem; font: 800 1.05rem/1 var(--tall) }
+    .ties { margin: .5rem 0 0 1.7rem; color: var(--dim); font-size: .95rem; line-height: 1.3 }
+    .order { display: inline-flex; gap: .15rem; vertical-align: -.1em; margin-left: .1rem }
+    .order i { width: .9em; height: .9em; border-radius: .2em; background: var(--c) }
+    .pass { font-size: .95rem; color: var(--dim); margin-top: .3rem; max-width: 26em }
+    .ladder > .again::before { width: 0; background: none; border-left: var(--line) dotted }
+    .penalty { display: flex; align-items: center; gap: .5rem; margin: .6rem 0 0 1.7rem; color: var(--dim); font-size: .95rem; line-height: 1.25 }
+    .penalty .tall { color: var(--fg); font-size: 1.9rem }
+
+    /* Score rows. A band points right, the only way a row can go. */
+    .row {
+      --c: #6a6a6a;
+      --deep: #2e2e2e;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(var(--n, 12), minmax(0, 1fr));
+      gap: .14em;
+      padding: .18em;
+      margin-right: .7em;
+      border-radius: .4em 0 0 .4em;
+      background: var(--c);
+      color: var(--ink);
+      font: 800 clamp(1rem, 4.75vw, 1.6rem)/1 var(--tall);
+    }
+    .row::after {
+      content: "";
+      position: absolute;
+      left: calc(100% - 1px);
       top: 0;
       bottom: 0;
-      border-left: .16em solid;
+      width: .7em;
+      background: var(--c);
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
     }
-    .branch::after { top: 1.3em }
-    .branch strong, .pass strong { display: block; font-size: 1.22em; margin-bottom: .1em; text-wrap: balance }
-    .branch p:last-child strong { color: var(--green) }
-    .no { font-weight: 800; padding-bottom: .4em }
-    .yes { position: relative; font-weight: 800; font-size: .9em; text-align: center; color: var(--green); border-bottom: .19em solid }
-    .yes::after, .no::after {
-      content: "";
-      position: absolute;
-      border: .4em solid transparent;
-    }
-    .yes::after { right: -.6em; bottom: -.48em; border-left-color: currentColor }
-    .no::after { left: .14em; bottom: -.73em; border-top-color: currentColor }
-
-    article { display: grid; gap: .8em; padding-bottom: 1.7em }
-    article p, figcaption { max-width: 70ch }
-    figcaption { margin-top: .45em }
-    .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3em }
-    .row {
-      display: grid;
-      grid-template-columns: 4em repeat(12, minmax(0, 1fr));
-      align-items: center;
-      gap: .14em;
-      max-width: 33em;
-      margin: .35em 0;
-      font-weight: 800;
-    }
-    .row small { display: block; font-size: .85em; font-weight: 600 }
-    .row div { line-height: 1.1 }
-    .red { --stripe: var(--red); --tint: #ffe6eb }
-    .yellow { --stripe: #ad7700; --tint: #ffefad }
-    .row span {
+    .row.red { --c: var(--red); --deep: var(--red-deep) }
+    .row.yellow { --c: var(--yellow); --deep: var(--yellow-deep) }
+    .row.green { --c: var(--green); --deep: var(--green-deep) }
+    .row.blue { --c: var(--blue); --deep: var(--blue-deep) }
+    .row.warm { background: linear-gradient(var(--red) 50%, var(--yellow) 50%) }
+    .row.cool { background: linear-gradient(var(--green) 50%, var(--blue) 50%) }
+    .row.warm::after, .row.cool::after { background: inherit }
+    .row > span {
       position: relative;
-      background: var(--tint);
-      border: 1px solid var(--stripe);
-      border-radius: .24em;
-      text-align: center;
-      line-height: 1.8;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      border-radius: .26em;
+      background: #fff;
+      box-shadow: 0 .09em 0 var(--deep);
     }
-    .row .pick { outline: .2em solid; outline-offset: -.11em; border-radius: 50%; background: white }
-    .row .old { color: rgb(24 41 74 / 30%) }
-    .row .gone { color: #505971; background: white; border-style: dotted; text-decoration: line-through }
-    .row .alt { border: .13em dashed; border-radius: 50% }
-    .row svg { width: .95em; height: 1em; vertical-align: -.1em }
-    .old::before, .old::after, .hole::before {
+    .row svg { width: .72em; height: .82em }
+    /* Lost for good. The tile is gone and the number fades into the band. */
+    .row .gone { background: none; box-shadow: none; color: var(--deep) }
+    .row.yellow .gone { color: #b98900 }
+    /* A hole is punched through. */
+    .row .hole { background: var(--ink); color: #fff; border-radius: 50%; box-shadow: none; transform: scale(.9) }
+    /* Pencil crosses. */
+    .row .x { color: #b0b0b0 }
+    .row .x::before, .row .x::after {
       content: "";
       position: absolute;
-      top: 45%;
-      left: 8%;
-      width: 84%;
-      border-top: .23em solid var(--ink);
-      transform: rotate(-45deg);
-      border-radius: 50%;
+      left: 50%;
+      top: 50%;
+      width: 104%;
+      border-top: .17em solid var(--ink);
+      border-radius: 1em;
+      transform: translate(-50%, -50%) rotate(44deg);
     }
-    .old::after { transform: rotate(45deg) }
-    .hole::before { transform: none; top: 80%; width: 72%; left: 14%; border-radius: 0 }
-    @media screen and (max-width: 52rem) {
-      body { font-size: 1rem }
-      header, .phases, .path, article { padding: 1em }
-      .row { gap: .1em }
+    .row .x::after { width: 96%; transform: translate(-50%, -50%) rotate(-47deg) }
+    .row .pick { z-index: 1; outline: .2em solid var(--ink); outline-offset: .05em }
+    .row .maybe { outline: .13em dashed var(--ink); outline-offset: -.02em }
+    .strip { --n: 6; width: 8.7em; font-size: .95rem }
+    .strip.lock { --n: 7; width: 10.1em }
+    .mini { font-size: .8rem; max-width: 24em }
+
+    /* The sheet of paper below the table. */
+    .more { padding: 0 var(--gutter) 2.5rem }
+    .more > section { padding-top: 2.4rem }
+    .more > section + section { margin-top: 2.6rem; padding-top: 1rem; border-top: .3rem solid }
+    .more .die { --edge: var(--ink) }
+    .more .die.red, .more .die.yellow, .more .die.green, .more .die.blue { --edge: none }
+    .more h2 { font-size: 2.7rem; font-weight: 900; text-wrap: balance }
+    .more h3 { font-size: 1.75rem; margin-top: 1.7rem }
+    .more p, .more li { max-width: 34em; text-wrap: pretty }
+    .more p { margin-top: .55rem }
+    .more .roll { margin-top: .9rem }
+    .more .roll .die { width: 2.7rem }
+    .more .roll .tall { font-size: 2.6rem }
+    .more .roll .sum { font-size: 3.8rem }
+    .sheet { display: grid; gap: .65rem; margin-top: .9rem; max-width: 36rem }
+    .tag { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin: 0 .7em .2rem 0; font-size: .95rem; line-height: 1.2 }
+    .more .tag { margin-top: 0 }
+    .tag b { font: 800 1.3rem/1 var(--tall) }
+    .tag.win span { padding: .2em .6em; border-radius: .7em; background: var(--ink); color: #fff; font-weight: 700 }
+    .sheet + p { margin-top: .9rem }
+    .rule > .row { margin-top: .8rem }
+    .rule > .row + .row { margin-top: .3rem }
+    .boxes { display: flex; align-items: center; gap: .3rem; margin-top: .8rem; font: 800 1.3rem/1 var(--tall) }
+    .boxes .row { --n: 1; width: 1.6em; margin-right: 0; padding: 0; background: none; font-size: 1.15rem }
+    .boxes .row::after { content: none }
+    .boxes .row > span { box-shadow: inset 0 0 0 .12em var(--ink) }
+    .boxes svg { width: 1.3rem; height: 1.5rem }
+    .boxes .or { margin: 0 .5rem; font: 400 1rem/1 var(--text); color: var(--grey) }
+    .sums { display: inline-grid; grid-template-columns: repeat(5, 2.7rem); gap: .3rem; align-items: center; justify-items: center; margin-top: 1rem; font: 800 1.6rem/1 var(--tall) }
+    .sums .die { width: 2.3rem }
+    .sums span { display: grid; place-items: center; width: 100%; aspect-ratio: 1.15; border-radius: .35rem; background: var(--c); color: #fff }
+    .sums .red { --c: var(--red) }
+    .sums .yellow { --c: var(--yellow); color: var(--ink) }
+    .sums .green { --c: var(--green) }
+    .sums .blue { --c: var(--blue) }
+    .sums .off { background: none; box-shadow: inset 0 0 0 .12rem var(--c); color: var(--grey); text-decoration: line-through }
+    .sums .pick { outline: .22rem solid var(--ink); outline-offset: .1rem }
+    .steps { counter-reset: step; display: grid; gap: .7rem; margin-top: 1.1rem }
+    .steps li { counter-increment: step; position: relative; padding-left: 2.4rem; min-height: 2rem }
+    .steps li::before { content: counter(step); position: absolute; left: 0; top: -.12em; width: 1.7rem; font: 900 2.3rem/1 var(--tall); text-align: center }
+    .key { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .5rem .8rem; margin-top: 1.1rem; max-width: 24em; line-height: 1.25 }
+    .key .row { --n: 1; width: 1.9em; margin-right: 0; border-radius: .4em; font-size: 1.25rem }
+    .key .row::after { content: none }
+    figure svg { display: block; width: 100%; max-width: 22rem; height: auto; margin-top: .9rem }
+    figure text { font-family: var(--tall); font-weight: 800 }
+    figcaption { max-width: 34em; margin-top: .5rem }
+    .foot { margin-top: 2.6rem; padding-top: .8rem; border-top: .3rem solid var(--ink); font-size: .95rem; color: var(--grey) }
+
+    @media (min-width: 46rem) {
+      :root { --gutter: 2.5rem }
+      .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; align-items: start }
+      .sheet { max-width: 46rem }
+      .sheet > div { display: grid; grid-template-columns: 9.5rem 1fr; align-items: center; gap: 1rem }
+      .tag { flex-direction: column; align-items: start; gap: .25rem; margin: 0 }
+      .sums { float: left; margin: .9rem 1.5rem 1.2rem 0 }
+      .sums + p { padding-top: .5rem }
+      .more h3, .sheet { clear: both }
+      .row { font-size: 1.5rem }
+      .strip { font-size: 1.05rem }
+      .mini { font-size: .95rem }
+      .key .row { font-size: 1.25rem }
+      .boxes .row { font-size: 1.15rem }
     }
-    @media screen and (max-width: 38rem) {
-      header { padding-block: .8em }
-      h1 { font-size: 1.8em }
-      .brand { font-size: .85em }
-      .brand svg { width: 1.8em }
-      .phases { gap: .8em }
-      .phase, .path { font-size: .94em }
-      .notes { grid-template-columns: 1fr; gap: 1em }
-      .branch, .no, .pass { padding-left: 1.35em }
-      .branch { grid-template-columns: 1fr 2.2em 1.05fr; gap: .55em }
-      .branch strong, .pass strong { font-size: 1.12em }
-      .row { font-size: clamp(.75rem, 3.6vw, 1rem) }
+    @media (min-width: 66rem) {
+      /* Scale with the window. The quick sheet stays beside the page as it scrolls. If it is
+         taller than the window, it scrolls until its last line shows, then stays. */
+      html { font-size: clamp(87.5%, min(max(100%, 1.3vw), 1.7vh), 150%) }
+      body { background: var(--ink) }
+      main { display: grid; grid-template-columns: minmax(27rem, 2fr) 3fr; align-items: start; max-width: 104rem; margin: auto }
+      .quick { position: sticky; top: min(0px, 100vh - var(--height)); padding: 1.6rem 2.75rem 2rem }
+      .more { background: var(--paper); min-height: 100vh; padding: 0 3rem 3.5rem }
+      .more > section:first-child { padding-top: 1.9rem }
+      h1 { font-size: clamp(4.6rem, 7.4vw, 6.4rem) }
+      .ladder h2 { font-size: 2.35rem }
+      .yes { font-size: 1.6rem }
     }
-    @page { margin: 11mm }
+
+    @page { margin: 8mm }
     @media print {
-      body { background: white; font-size: 10pt; line-height: 1.24; print-color-adjust: exact }
-      header, .phases, .path, article { padding: .8em 1em }
-      .phases { color: var(--ink); background: white; border-block: 2px solid }
-      .dice svg { outline: 1pt solid; border-radius: 25% }
-      .notes { gap: 1em }
-      article { gap: .5em }
-      .row { margin: .2em 0 }
-      article p, figcaption { max-width: none }
+      html { font-size: 7pt }
+      body { line-height: 1.3 }
+      main { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0 2rem; align-items: start }
+      .quick { --bg: #fff; --fg: #000; --dim: #333; grid-column: span 5; padding: 0 }
+      h1 { font-size: 4.6rem; margin: 0 0 .12em }
+      .pairs { gap: .4rem }
+      .lead { margin-top: .4rem }
+      .ladder { margin-top: 1rem }
+      .ladder > li { padding-bottom: .7rem }
+      .ladder h2 { font-size: 2.15rem }
+      .when { margin-top: .3rem }
+      .yes { margin-top: .75rem; padding: .35rem .6rem; background: none; color: #000; box-shadow: inset 0 0 0 .25rem #000; font-size: 1.45rem }
+      .yes::before { height: 1.7rem }
+      .no { margin-top: .45rem }
+      .ties, .penalty { margin-top: .35rem }
+      .die { --edge: #000 }
+      .die.red, .die.yellow, .die.green, .die.blue { --edge: none }
+      .die.ghost { --edge: var(--face) }
+      .row { font-size: 1.2rem }
+      .row .hole { box-shadow: inset 0 0 0 .1em #000 }
+      .strip { font-size: .95rem }
+      .mini { font-size: .8rem }
+      .key .row, .boxes .row { font-size: 1.1rem }
+      .more { display: contents }
+      .more > section { padding-top: 0 }
+      .more > section:first-child { grid-column: span 7 }
+      .more > section + section { margin-top: .9rem; padding-top: .45rem; border-top-width: .2rem }
+      .more > section:nth-child(2) { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 2rem; align-items: start }
+      .more > section:nth-child(2) h2 { grid-column: 1 / -1 }
+      .more > section:nth-child(2) .cols { display: contents }
+      .more > section:nth-child(3) { grid-column: span 5 }
+      .more > section:nth-child(4) { grid-column: span 7 }
+      .more h2 { font-size: 2.3rem }
+      .more h3 { font-size: 1.5rem; margin-top: .75rem; clear: both }
+      .more p { margin-top: .3rem }
+      .sheet { max-width: 40rem; gap: .35rem; margin-top: .6rem; clear: both }
+      .sums { grid-template-columns: repeat(5, 2.4rem); font-size: 1.45rem }
+      .sums .die { width: 2.05rem }
+      .sheet > div { display: grid; grid-template-columns: 8.5rem 1fr; align-items: center; gap: .8rem }
+      .tag { flex-direction: column; align-items: start; gap: .15rem; margin: 0 }
+      .sums { float: left; margin: .6rem 1.2rem .4rem 0 }
+      .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; align-items: start }
+      .more > section:nth-child(3) .cols { display: block }
+      .steps { gap: .45rem; margin-top: .7rem }
+      .key { grid-template-columns: auto 1fr auto 1fr; gap: .35rem .7rem; margin-top: .8rem; max-width: none }
+      .row .x::before, .row .x::after { border-top-width: .2em }
+      figure svg { max-width: 13rem; margin-top: .4rem }
+      figcaption { margin-top: .3rem }
+      .foot { grid-column: 1 / -1; margin-top: .7rem; padding-top: .3rem; border-top-width: .2rem }
     }
+  </style>
+  <style>
+    /* Big Shoulders Display, copyright 2019 The Big Shoulders Project Authors, and Sofia Sans,
+       copyright 2019 The Sofia Sans Project Authors. Both are licensed under the SIL Open Font
+       License 1.1, https://openfontlicense.org. Subset to basic Latin and embedded so the sheet
+       works offline. */
+    @font-face { font-family: "Big Shoulders Display"; font-weight: 800; font-display: block; src: url(data:font/woff2;base64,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) format("woff2") }
+    @font-face { font-family: "Big Shoulders Display"; font-weight: 900; font-display: block; src: url(data:font/woff2;base64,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) format("woff2") }
+    @font-face { font-family: "Sofia Sans"; font-weight: 400; font-display: block; src: url(data:font/woff2;base64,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) format("woff2") }
+    @font-face { font-family: "Sofia Sans"; font-weight: 700; font-display: block; src: url(data:font/woff2;base64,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) format("woff2") }
   </style>
 </head>
 <body>
+  <svg class="sprite" aria-hidden="true">
+    <defs>
+      <symbol id="cube" viewBox="0 0 48 54"><rect class="side" x="1" y="7" width="46" height="46" rx="11"/><rect class="face" x="1" y="1" width="46" height="46" rx="11"/></symbol>
+      <symbol id="d1" viewBox="0 0 48 54"><use href="#cube"/><circle class="pips" cx="24" cy="24" r="4.8"/></symbol>
+      <symbol id="d2" viewBox="0 0 48 54"><use href="#cube"/><g class="pips"><circle cx="13" cy="13" r="4.8"/><circle cx="35" cy="35" r="4.8"/></g></symbol>
+      <symbol id="d3" viewBox="0 0 48 54"><use href="#cube"/><g class="pips"><circle cx="13" cy="13" r="4.8"/><circle cx="24" cy="24" r="4.8"/><circle cx="35" cy="35" r="4.8"/></g></symbol>
+      <symbol id="d4" viewBox="0 0 48 54"><use href="#cube"/><g class="pips"><circle cx="13" cy="13" r="4.8"/><circle cx="35" cy="13" r="4.8"/><circle cx="13" cy="35" r="4.8"/><circle cx="35" cy="35" r="4.8"/></g></symbol>
+      <symbol id="d5" viewBox="0 0 48 54"><use href="#cube"/><g class="pips"><circle cx="13" cy="13" r="4.8"/><circle cx="35" cy="13" r="4.8"/><circle cx="24" cy="24" r="4.8"/><circle cx="13" cy="35" r="4.8"/><circle cx="35" cy="35" r="4.8"/></g></symbol>
+      <symbol id="d6" viewBox="0 0 48 54"><use href="#cube"/><g class="pips"><circle cx="13" cy="13" r="4.8"/><circle cx="35" cy="13" r="4.8"/><circle cx="13" cy="24" r="4.8"/><circle cx="35" cy="24" r="4.8"/><circle cx="13" cy="35" r="4.8"/><circle cx="35" cy="35" r="4.8"/></g></symbol>
+      <symbol id="lock" viewBox="0 0 14 16"><path d="M3.6 7V5a3.4 3.4 0 0 1 6.8 0v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="1" y="6.6" width="12" height="9" rx="2" fill="currentColor"/></symbol>
+      <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5.5 19 19M19.5 5 5.5 19.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+    </defs>
+  </svg>
   <main>
-    <header>
+    <div class="quick" style="--height: 66rem">
+      <p class="tactic">Qwixx, the Tall tactic</p>
       <h1>You roll</h1>
-      <div class="brand">
-        <svg viewBox="0 0 38 38" aria-hidden="true" stroke-width="8" stroke-linecap="round">
-          <path stroke="var(--red)" d="M5 5l9 9"/><path stroke="var(--yellow)" d="M33 5l-9 9"/>
-          <path stroke="var(--green)" d="M5 33l9-9"/><path stroke="var(--blue)" d="M33 33l-9-9"/>
-        </svg>
-        Qwixx<br>Tall
-      </div>
-    </header>
-    <div class="phases">
-      <div class="phase">
-        <div class="dice" aria-hidden="true">
-          <svg viewBox="0 0 40 40" fill="currentColor"><rect width="40" height="40" rx="9" fill="white"/><circle cx="11" cy="11" r="3.4"/><circle cx="29" cy="11" r="3.4"/><circle cx="11" cy="20" r="3.4"/><circle cx="29" cy="20" r="3.4"/><circle cx="11" cy="29" r="3.4"/><circle cx="29" cy="29" r="3.4"/></svg> +
-          <svg viewBox="0 0 40 40" fill="currentColor"><rect width="40" height="40" rx="9" fill="white"/><circle cx="20" cy="20" r="3.4"/></svg>
-        </div>
-        <p><strong>White first</strong>Add the whites. Mark once or pass before checking color.</p>
-      </div>
-      <div class="phase">
-        <div class="dice" aria-hidden="true">
-          <svg viewBox="0 0 40 40" fill="currentColor"><rect width="40" height="40" rx="9" fill="white"/><circle cx="11" cy="11" r="3.4"/><circle cx="29" cy="11" r="3.4"/><circle cx="11" cy="20" r="3.4"/><circle cx="29" cy="20" r="3.4"/><circle cx="11" cy="29" r="3.4"/><circle cx="29" cy="29" r="3.4"/></svg> +
-          <svg viewBox="0 0 40 40" fill="white"><rect width="40" height="40" rx="9" fill="var(--red)"/><circle cx="11" cy="11" r="3.4"/><circle cx="29" cy="11" r="3.4"/><circle cx="11" cy="20" r="3.4"/><circle cx="29" cy="20" r="3.4"/><circle cx="11" cy="29" r="3.4"/><circle cx="29" cy="29" r="3.4"/></svg>
-        </div>
-        <p><strong>Then color</strong>Add each white to each open color. Use that color's row.</p>
-      </div>
+      <ol class="pairs">
+        <li>
+          <span class="n">1</span>
+          <div class="roll" role="img" aria-label="White 6 plus white 1">
+            <svg class="die" viewBox="0 0 48 54"><use href="#d6"/></svg>
+            <span class="tall">+</span>
+            <svg class="die" viewBox="0 0 48 54"><use href="#d1"/></svg>
+          </div>
+          <p><b>White + white</b>Any row. Everyone crosses, you too.</p>
+        </li>
+        <li>
+          <span class="n">2</span>
+          <div class="roll" role="img" aria-label="White 6 plus red 6">
+            <svg class="die" viewBox="0 0 48 54"><use href="#d6"/></svg>
+            <span class="tall">+</span>
+            <svg class="die red" viewBox="0 0 48 54"><use href="#d6"/></svg>
+          </div>
+          <p><b>White + color</b>That color's row. Only you.</p>
+        </li>
+      </ol>
+      <p class="lead">Ask both questions for pair 1. Then ask them again for pair 2.</p>
+
+      <ol class="ladder" aria-label="Decision diagram">
+        <li>
+          <h2>Can you lock a row?</h2>
+          <div class="when">
+            <div class="row strip lock" role="img" aria-label="Five crosses, then the last number and the lock">
+              <span class="x"></span><span class="x"></span><span class="x"></span><span class="x"></span><span class="x"></span><span class="pick">12</span><span class="pick"><svg><use href="#lock"/></svg></span>
+            </div>
+            <p>The row's last number, with 5 or more crosses before it.</p>
+          </div>
+          <p class="yes"><svg aria-hidden="true"><use href="#cross"/></svg>Cross number and lock</p>
+          <p class="no">no</p>
+        </li>
+        <li>
+          <h2>One hole or none?</h2>
+          <div class="when">
+            <div class="row strip" role="img" aria-label="Crosses on 5 and 6, a hole at 7, a new cross on 8">
+              <span class="x">5</span><span class="x">6</span><span class="hole">7</span><span class="pick">8</span><span>9</span><span>10</span>
+            </div>
+            <p>A hole is a number from 4 to 10 that your cross would skip.</p>
+          </div>
+          <p class="yes"><svg aria-hidden="true"><use href="#cross"/></svg>Cross the fewest holes</p>
+          <p class="ties">Tied? The row with more crosses. Still tied? The higher row
+            <span class="order" role="img" aria-label="in the order red, yellow, green, blue"><i style="--c:var(--red)"></i><i style="--c:var(--yellow)"></i><i style="--c:var(--green)"></i><i style="--c:var(--blue)"></i></span></p>
+          <p class="no">no</p>
+        </li>
+        <li class="end again">
+          <h2>Skip this pair</h2>
+          <p class="pass">After pair 2, check your turn.</p>
+        </li>
+        <li>
+          <h2>No cross from either pair?</h2>
+          <p class="yes"><svg aria-hidden="true"><use href="#cross"/></svg>Rescue with pair 2</p>
+          <p class="ties">Cross the color sum with the fewest holes, however many. Tied? The row with fewer crosses.</p>
+          <p class="penalty"><span class="tall">&minus;5</span> No color sum is legal? Cross a penalty box.</p>
+        </li>
+      </ol>
     </div>
-    <section class="path" aria-label="Tall decision diagram">
-      <p>One mark or pass per phase. Move right in open rows. Stop at two or more closed rows.</p>
-      <div class="branch">
-        <p><strong>Can you lock?</strong>The last number needs 5+ earlier crosses in its row.</p>
-        <span class="yes">Yes</span>
-        <p><strong>Mark both.</strong>Last number + lock. Ignore holes. Prefer more crosses.</p>
-      </div>
-      <div class="no">No</div>
-      <div class="branch">
-        <p><strong>Legal move with 0 or 1 hole?</strong>Count only new skips from 4 through 10.</p>
-        <span class="yes">Yes</span>
-        <p><strong>Fewest holes.</strong>On a tie, take the row with more crosses.</p>
-      </div>
-      <div class="no">No</div>
-      <div class="branch">
-        <p><strong>On color with no white mark?</strong></p>
-        <span class="yes">Yes</span>
-        <p><strong>Rescue.</strong>Fewest holes, no limit. Tie? Fewer crosses. <b>No legal color? −5&nbsp;points.</b></p>
-      </div>
-      <div class="no">No</div>
-      <div class="pass"><strong>Pass this phase.</strong></div>
-      <p><strong>Still tied?</strong> Red, yellow, green, then blue. Within one row, take the leftmost option.</p>
-    </section>
-    <article>
-      <h2>One roll, two marks in red</h2>
-      <p>Roll the remaining dice. Announce the white sum. Everyone may mark it once in any open row. Only red has crosses here.</p>
-      <figure>
-        <div class="row red" role="img" aria-label="Red. Previous crosses: 2, 3, 4, 5. Would skip these holes: 6. Mark 7.">
-          <div>Red<small>1 hole</small></div>
-          <span class="old">2</span><span class="old">3</span><span class="old">4</span><span class="old">5</span><span class="hole">6</span><span class="pick">7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
-          <span><svg viewBox="0 0 16 18" fill="currentColor"><rect x="1" y="7" width="14" height="10" rx="2"/><path d="M4 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
-        </div>
-        <figcaption><strong>White 6 + 1 = 7.</strong> Skip the underlined 6. Red 7 gives you a fifth cross, enough to lock.</figcaption>
-      </figure>
-      <figure>
-        <div class="row red" role="img" aria-label="Red. Previous crosses: 2, 3, 4, 5, 7. Would skip these holes: 8, 9, 10. Mark 12 and the lock.">
-          <div>Red<small>3 holes</small></div>
-          <span class="old">2</span><span class="old">3</span><span class="old">4</span><span class="old">5</span><span class="gone">6</span><span class="old">7</span><span class="hole">8</span><span class="hole">9</span><span class="hole">10</span><span class="gone">11</span><span class="pick">12</span>
-          <span class="pick"><svg viewBox="0 0 16 18" fill="currentColor"><rect x="1" y="7" width="14" height="10" rx="2"/><path d="M4 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
-        </div>
-        <figcaption><strong>White 6 + red 6 = 12.</strong> Reuse the 6. Take both circles despite three new holes. You go from 5 crosses to 7, worth 28 points instead of 15.</figcaption>
-      </figure>
+
+    <div class="more">
       <section>
-        <h3>How to rescue a blank roll</h3>
-        <p>You passed on white. Only these two 9s are legal on color. Each would leave five holes.</p>
+        <h2>One roll, two crosses, one lock</h2>
+        <p>Red has four crosses and your other rows are empty. You roll a white 6 and 1 with a red 6.</p>
+        <div class="sheet">
+          <div>
+            <p class="tag win"><b>Pair 1</b> <span>6 + 1 = 7. One hole. Cross it.</span></p>
+            <div class="row red" role="img" aria-label="Red row. Crossed 2, 3, 4 and 5. The white 7 skips the 6, one hole. Cross the 7.">
+              <span class="x">2</span><span class="x">3</span><span class="x">4</span><span class="x">5</span><span class="hole">6</span><span class="pick x">7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span><svg><use href="#lock"/></svg></span>
+            </div>
+          </div>
+          <div>
+            <p class="tag win"><b>Pair 2</b> <span>6 + 6 = 12. Lock it.</span></p>
+            <div class="row red" role="img" aria-label="Red row. Crossed 2, 3, 4, 5 and 7. Cross the 12 and the lock.">
+              <span class="x">2</span><span class="x">3</span><span class="x">4</span><span class="x">5</span><span class="gone">6</span><span class="x">7</span><span class="gone">8</span><span class="gone">9</span><span class="gone">10</span><span class="gone">11</span><span class="pick x">12</span><span class="pick x"><svg><use href="#lock"/></svg></span>
+            </div>
+          </div>
+        </div>
+        <p>The 7 is red's fifth cross, so the 12 can lock in the same roll. A lock ignores holes.</p>
+
+        <h3>Pair 2 makes up to eight sums</h3>
+        <div class="sums" role="img" aria-label="White 6 with red 6, yellow 3, green 2 and blue 4 makes red 12, yellow 9, green 8 and blue 10. White 1 makes red 7, yellow 4, green 3 and blue 5. Red 12 is the lock. Red 7 is already crossed.">
+          <i></i>
+          <svg class="die red" viewBox="0 0 48 54"><use href="#d6"/></svg>
+          <svg class="die yellow" viewBox="0 0 48 54"><use href="#d3"/></svg>
+          <svg class="die green" viewBox="0 0 48 54"><use href="#d2"/></svg>
+          <svg class="die blue" viewBox="0 0 48 54"><use href="#d4"/></svg>
+          <svg class="die" viewBox="0 0 48 54"><use href="#d6"/></svg>
+          <span class="red pick">12</span><span class="yellow">9</span><span class="green">8</span><span class="blue">10</span>
+          <svg class="die" viewBox="0 0 48 54"><use href="#d1"/></svg>
+          <span class="red off">7</span><span class="yellow">4</span><span class="green">3</span><span class="blue">5</span>
+        </div>
+        <p>Add each white die to each colored die. A sum belongs to the row of its colored die. Red 7 is already crossed. Red 12 locks, and a lock comes first.</p>
+
+        <h3>A rescue beats a penalty</h3>
+        <div class="sums" role="img" aria-label="Two white 3s with red 5, yellow 4, green 3 and blue 1 make red 8, yellow 7, green 6 and blue 4.">
+          <i></i>
+          <svg class="die red" viewBox="0 0 48 54"><use href="#d5"/></svg>
+          <svg class="die yellow" viewBox="0 0 48 54"><use href="#d4"/></svg>
+          <svg class="die green" viewBox="0 0 48 54"><use href="#d3"/></svg>
+          <svg class="die blue" viewBox="0 0 48 54"><use href="#d1"/></svg>
+          <svg class="die" viewBox="0 0 48 54"><use href="#d3"/></svg>
+          <span class="red">8</span><span class="yellow pick">7</span><span class="green">6</span><span class="blue">4</span>
+        </div>
+        <p>Both white dice show 3. The white 6 costs two holes or more in every row, so you skip pair 1. No color sum fits the limit either.</p>
+        <div class="sheet">
+          <div>
+            <p class="tag"><b>Red</b> <span>4 holes</span></p>
+            <div class="row red" role="img" aria-label="Red row. Crossed 2 and 3. An 8 would skip 4, 5, 6 and 7, four holes.">
+              <span class="x">2</span><span class="x">3</span><span class="hole">4</span><span class="hole">5</span><span class="hole">6</span><span class="hole">7</span><span class="maybe">8</span><span>9</span><span>10</span><span>11</span><span>12</span><span><svg><use href="#lock"/></svg></span>
+            </div>
+          </div>
+          <div>
+            <p class="tag win"><b>Yellow</b> <span>3 holes, no crosses. Cross it.</span></p>
+            <div class="row yellow" role="img" aria-label="Yellow row. Nothing crossed. A 7 skips 4, 5 and 6, three holes. Cross the 7.">
+              <span class="gone">2</span><span class="gone">3</span><span class="hole">4</span><span class="hole">5</span><span class="hole">6</span><span class="pick x">7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span><svg><use href="#lock"/></svg></span>
+            </div>
+          </div>
+          <div>
+            <p class="tag"><b>Green</b> <span>3 holes, 3 crosses</span></p>
+            <div class="row green" role="img" aria-label="Green row. Crossed 12, 11 and 10. A 6 would skip 9, 8 and 7, three holes.">
+              <span class="x">12</span><span class="x">11</span><span class="x">10</span><span class="hole">9</span><span class="hole">8</span><span class="hole">7</span><span class="maybe">6</span><span>5</span><span>4</span><span>3</span><span>2</span><span><svg><use href="#lock"/></svg></span>
+            </div>
+          </div>
+          <div>
+            <p class="tag"><b>Blue</b> <span>6 holes</span></p>
+            <div class="row blue" role="img" aria-label="Blue row. Crossed 12. A 4 would skip 10, 9, 8, 7, 6 and 5, six holes.">
+              <span class="x">12</span><span class="gone">11</span><span class="hole">10</span><span class="hole">9</span><span class="hole">8</span><span class="hole">7</span><span class="hole">6</span><span class="hole">5</span><span class="maybe">4</span><span>3</span><span>2</span><span><svg><use href="#lock"/></svg></span>
+            </div>
+          </div>
+        </div>
+        <p>Yellow and green tie on three holes. A rescue goes to the row with fewer crosses, so yellow takes the 7 and green keeps its numbers.</p>
       </section>
-      <figure>
-        <div class="row red" role="img" aria-label="Red. Previous crosses: 2. Would skip these holes: 4, 5, 6, 7, 8. Pass on 9.">
-          <div>Red<small>5 holes</small></div>
-          <span class="old">2</span><span class="gone">3</span><span class="hole">4</span><span class="hole">5</span><span class="hole">6</span><span class="hole">7</span><span class="hole">8</span><span class="alt">9</span><span>10</span><span>11</span><span>12</span>
-          <span><svg viewBox="0 0 16 18" fill="currentColor"><rect x="1" y="7" width="14" height="10" rx="2"/><path d="M4 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+
+      <section>
+        <h2>The rules behind it</h2>
+        <div class="cols">
+          <div class="rule">
+            <h3>Two pairs, white first</h3>
+            <p>Call the white sum. Everyone may cross it once, in any row. Then you alone add one white die to one colored die and cross that sum in the row of that color. Use one pair, both or neither. You may reuse a white die, and even the same row. After color you can't go back to white.</p>
+          </div>
+          <div class="rule">
+            <h3>No cross costs 5 points</h3>
+            <div class="boxes" role="img" aria-label="Four penalty boxes, one of them crossed">
+              <div class="row"><span class="x"></span></div><div class="row"><span></span></div><div class="row"><span></span></div><div class="row"><span></span></div>
+              <span class="or">each</span> &minus;5
+            </div>
+            <p>Cross nothing with either pair and you cross a penalty box. Only the roller can get one. The fourth box on any sheet ends the game at once.</p>
+          </div>
         </div>
-        <div class="row yellow" role="img" aria-label="Yellow. Previous crosses: none. Would skip these holes: 4, 5, 6, 7, 8. Mark 9.">
-          <div>Yellow<small>5 holes</small></div>
-          <span class="gone">2</span><span class="gone">3</span><span class="hole">4</span><span class="hole">5</span><span class="hole">6</span><span class="hole">7</span><span class="hole">8</span><span class="pick">9</span><span>10</span><span>11</span><span>12</span>
-          <span><svg viewBox="0 0 16 18" fill="currentColor"><rect x="1" y="7" width="14" height="10" rx="2"/><path d="M4 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+        <div class="cols">
+          <div class="rule">
+            <h3>Rows only go right</h3>
+            <div class="row mini warm" role="img" aria-label="Red and yellow run from 2 up to 12">
+              <span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span><svg><use href="#lock"/></svg></span>
+            </div>
+            <div class="row mini cool" role="img" aria-label="Green and blue run from 12 down to 2">
+              <span>12</span><span>11</span><span>10</span><span>9</span><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span><svg><use href="#lock"/></svg></span>
+            </div>
+            <p>Red and yellow climb from 2 to 12. Green and blue fall from 12 to 2. Every cross must sit to the right of the crosses already in its row. What you skip is gone for the rest of the game.</p>
+          </div>
+          <div class="rule">
+            <h3>A lock counts twice</h3>
+            <p>You may cross a row's last number once the row has 5 crosses. Cross the lock beside it too. That makes two crosses. The row closes for everyone and its die leaves the game. Two closed rows end the game at once. If pair 1 ends it, there is no pair 2 and no penalty.</p>
+          </div>
         </div>
-        <figcaption>Take <strong>yellow 9</strong> to spare the fuller row. Only the roller loses 5 points for passing twice. You can't go back to white.</figcaption>
-      </figure>
-      <div class="notes">
-        <section>
-          <h3>Why count holes?</h3>
-          <p>Red and yellow go up, green and blue go down. Count from your last cross or the left edge. Struck numbers are lost but cost no new holes. Edge sums are rarer on white. Fuller rows pay more. Your fifth cross adds 5 points, your third adds 3.</p>
-        </section>
-        <section>
-          <h3>When to stop</h3>
-          <p>Several players can lock the same row on white. Close it for everyone and remove its die. Stop at two or more closed rows or anyone's fourth penalty. If white ends the game, skip color and the penalty. Otherwise check color on your updated sheet.</p>
-        </section>
-      </div>
-    </article>
+      </section>
+
+      <section>
+        <h2>How to apply it</h2>
+        <div class="cols">
+          <ol class="steps">
+            <li>Roll every die still in the game. Call the white sum.</li>
+            <li>Ask the two questions for the white sum. Cross or skip.</li>
+            <li>Add each white die to each colored die. Drop the sums that sit left of your last cross in their row.</li>
+            <li>Ask the two questions again, on your sheet as it is now.</li>
+            <li>Nothing crossed in the whole turn? Rescue with a color sum, or cross a penalty box.</li>
+          </ol>
+          <div class="key">
+            <div class="row" aria-hidden="true"><span class="x">6</span></div><p>Crossed earlier</p>
+            <div class="row" aria-hidden="true"><span class="gone">3</span></div><p>Lost, but it costs nothing. You skipped it before, or it is a 2, 3, 11 or 12.</p>
+            <div class="row" aria-hidden="true"><span class="hole">7</span></div><p>A hole. This cross would skip it.</p>
+            <div class="row" aria-hidden="true"><span class="maybe">9</span></div><p>A sum you could cross</p>
+            <div class="row" aria-hidden="true"><span class="pick x">9</span></div><p>The cross Tall makes</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Why it works</h2>
+        <div class="cols">
+          <figure>
+            <h3>A lock pays for its holes</h3>
+            <svg viewBox="0 0 232 134" role="img" aria-label="Points for each new cross in a row. Crosses one to four add 1, 2, 3 and 4. The fifth adds 5, the sixth 6 and the seventh 7.">
+              <g stroke-width="22" stroke-dasharray="11 2" stroke="#d6d6d6">
+                <path d="M20 108v-11M50 108v-24M80 108v-37M110 108v-50"/>
+              </g>
+              <g stroke-width="22" stroke-dasharray="11 2" stroke="#e0243a">
+                <path d="M140 108v-63M170 108v-76M200 108v-89"/>
+              </g>
+              <g font-size="15" text-anchor="middle"><text x="140" y="39">+5</text><text x="170" y="26">+6</text><text x="200" y="13">+7</text></g>
+              <g font-size="13" text-anchor="middle" fill="#595959"><text x="20" y="126">1st</text><text x="50" y="126">2nd</text><text x="80" y="126">3rd</text><text x="110" y="126">4th</text><text x="140" y="126">5th</text><text x="170" y="126">6th</text><text x="200" y="126">7th</text></g>
+            </svg>
+            <figcaption>Each cross adds one point more than the one before. Four red crosses were worth 10 points. The 7 adds 5. The 12 and its lock add 6 and 7. One roll takes red from 10 points to 28.</figcaption>
+          </figure>
+          <figure>
+            <h3>A rescue saves six points</h3>
+            <svg viewBox="0 0 232 70" role="img" aria-label="A penalty takes 5 points. The rescue cross adds 1 point.">
+              <path d="M184 34h-123" stroke-width="26" stroke-dasharray="23 2" stroke="#000"/>
+              <path d="M188 34h23" stroke-width="26" stroke="#ffc414"/>
+              <path d="M186 14v40" stroke="#000" stroke-width="2"/>
+              <g font-size="15"><text x="61" y="12">&minus;5, a penalty</text><text x="211" y="66" text-anchor="end">+1, yellow 7</text></g>
+            </svg>
+            <figcaption>The yellow 7 adds 1 point and avoids a 5 point penalty. It costs three numbers in a row you had not started. In green the same three holes would sit behind three crosses, in a row that is closer to a lock.</figcaption>
+          </figure>
+        </div>
+        <div class="cols">
+          <div>
+            <h3>Why one hole, why 4 to 10?</h3>
+            <p>Two dice make a 7 six times as often as a 2. Skipping a 2, 3, 11 or 12 gives up little. Skipping a middle number gives up a cross you had a good chance to make, so Tall allows one such hole and no more.</p>
+          </div>
+          <div>
+            <h3>What Tall gives up</h3>
+            <p>Tall picks pair 1 without looking ahead to pair 2. In simulated four-player games against a mix of playing styles it won 44 in 100, where an even share is 25. A tactic that plans both crosses together won 47. Those opponents are assumptions, not real people.</p>
+          </div>
+        </div>
+      </section>
+      <p class="foot">Tall is one of ten tactics compared in this repository's Qwixx study. This page is a teaching aid, not a game. When someone else rolls, open tall-they-roll.html.</p>
+    </div>
   </main>
 </body>
 </html>
