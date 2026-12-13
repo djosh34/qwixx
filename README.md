@@ -1,6 +1,6 @@
 # Qwixx strategy study
 
-Tall cheat sheets: [You roll](tall-you-roll.html) or [Someone else rolls](tall-they-roll.html). On GitHub, use **Download raw file** and open the HTML in a browser. Each sheet works offline and prints on its own.
+Tall cheat sheets: [You roll](tall-you-roll.html) or [Someone else rolls](tall-they-roll.html). On GitHub, use **Download raw file** and open the HTML in a browser. Each sheet works offline and prints on its own. Keep both files in one folder so the link at the top of each sheet can switch to the other.
 
 [Start with the illustrated guide](GUIDE.md) to learn the rules, compare ten tactics on example rolls and see what the extra decisions bought in win share.
 
