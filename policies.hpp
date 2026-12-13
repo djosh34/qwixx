@@ -116,7 +116,7 @@ struct Decision {
         if (p == Policy::Chain) {
             Mark c = best(s, false);
             Mark other = best(s, true, false, c);
-            if (other.pos || (c.pos && (c.lock() || cost(s, c) < cost(s, w)))) return other;
+            if (other.pos || (c.pos && cost(s, c) < cost(s, w))) return other;
         }
         return w;
     }

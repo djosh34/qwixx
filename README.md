@@ -31,7 +31,7 @@ No entry remembers past dice or tracks rivals' scores. Height means counting you
 
 1. For `rescue`, `double` and `chain`, if neither phase offers an acceptable mark before crossing white, compare all legal marks across both phases. Take the cheapest, then taller, then sheet order, then nearer, then white on an exact tie. If a planned color disappears and you are still blank, rescue on color.
 2. For `double` and `chain`, after checking for a white lock, prefer an acceptable white that leaves an acceptable color in that row. Rank qualifying whites as usual. You need not use that color afterward. If there is no such white, `double` makes the usual white choice.
-3. For `chain` with no double, find the best acceptable color before white. Exclude whites that use or pass that square in that row. Choose the best remaining acceptable white. If none remains, pass for the color only if it locks or costs strictly less than the best acceptable white. With no acceptable white, the rescue rule still applies.
+3. For `chain` with no double, find the best acceptable color before white. Exclude whites that use or pass that square in that row. Choose the best remaining acceptable white. If none remains, pass for the color only if it costs strictly less than the best acceptable white. With no acceptable white, the rescue rule still applies.
 4. For `pairTop`, `pairs` and `cap`, take a white lock first. Otherwise try each acceptable white and passing white. For each, find its best acceptable color or pass. Prefer a plan containing a color lock, then more marks, then fewer total holes. Count the second cost after the first mark. Break ties by the usual ranking of the white choice, then the color. If no plan marks anything, compare rescues across phases as above, but use shorter rows on tied costs for `pairs` and `cap`, and sheet order for `pairTop`.
 
 ## Table assumptions
@@ -50,7 +50,7 @@ The style opponents make sequential decisions with actual gaps, not holes, and p
 
 Each style plays alone and in a mix where every opponent independently draws a style with equal probability. At 0% or 10% per opposing decision, replace that choice with a uniform draw among distinct legal marks and pass. That draw can agree with the original choice. The separate field draws opponents independently from all ten entries, including mirrors, without errors. Direct duels compare each pair of entries at two seats.
 
-The smaller slip study gives opponents in the mix a 5% mistake rate. On 5% of rolls, independently, the focal player uses the fallback listed in the [slip table](results/README.md#occasional-slips) for the entire roll. This measures the cost of forgetting a specific part of the rule. Neither mistake rate estimates how people play.
+The smaller slip study gives opponents in the mix a 5% mistake rate. On 5% of rolls, independently, the focal player uses the fallback listed in the [slip table](results/README.md#occasional-slips) for the entire roll. This measures the cost of forgetting a specific part of the rule. Every slip interval included zero, so these checks could not resolve the cost. For the effect of using the simpler rule throughout a game, see the [paired differences](results/README.md#what-did-the-extra-decisions-buy) at the two main opponent mistake rates. Neither mistake rate estimates how people play.
 
 ## Uncertainty
 
@@ -67,7 +67,7 @@ This applies [Maurer and Pontil, theorem 4](https://arxiv.org/abs/0907.3740) to 
 
 ## Reproduce the study
 
-The four files in `results/` came from [GitHub Actions run 49116067290](https://github.com/djosh34/qwixx/actions/runs/49116067290) at `e1e2898`. The [short local screens](https://github.com/djosh34/qwixx/issues/8) used different seeds. We chose the ten entries before the tournament.
+The four files in `results/` came from [GitHub Actions run 49116067290](https://github.com/djosh34/qwixx/actions/runs/49116067290) at `e1e2898`. The [short local screens](https://github.com/djosh34/qwixx/issues/8) used different seeds. We chose the ten entries before the tournament. Gates, ladder, watch and clockSimple ran close to the one-hole rule in the first screen but added decisions without a clear gain. We left them out of the fresh comparison, so the reported leaders are leaders only among the ten tested entries.
 
 Use a C++20 compiler, Make and Python 3.9 or later. No extra libraries are needed.
 

@@ -1,5 +1,8 @@
 name: Checks
-on: [pull_request, push]
+on:
+  pull_request:
+  push:
+    branches: [master]
 permissions:
   contents: read
 jobs:
@@ -9,5 +12,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: make -j2 check
       - name: Verify the published estimates
-        if: hashFiles('results/README.md') != ''
         run: python3 report.py | diff -u results/README.md -

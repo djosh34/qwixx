@@ -132,11 +132,23 @@ def markdown(data, games, seeds):
     print("Paired changes against the equal mix. A positive number favors the first rule.")
     for error in (0, 10):
         print(f"\n### Mix with {error}% mistakes")
-        comparisons = [("open", "flat"), ("top", "open"), *SLIPS.items(), ("pairs", "pairTop"),
-                       ("pairs", "chain"), ("pairs", "top")]
-        table(["Difference", "2", "3", "4", "5"],
-              ([f"{a} minus {b}"] + [delta(data, s, "mix", error, a, b) for s in SIZES]
-               for a, b in comparisons))
+        comparisons = [
+            ("Allow three skips to open", "open", "flat"),
+            ("Count only skipped 4 through 10", "top", "open"),
+            ("Count crosses to break ties", "tall", "top"),
+            ("Compare rescues and favor taller rows", "rescue", "tall"),
+            ("Look for a same-row follow-up", "double", "rescue"),
+            ("Protect the best color", "chain", "double"),
+            ("Compare pairs, ties by row order", "pairTop", "top"),
+            ("Compare pairs, ties by height", "pairs", "tall"),
+            ("Limit costly rescues", "cap", "pairs"),
+            ("Use height ties when comparing pairs", "pairs", "pairTop"),
+            ("Compare pairs instead of protecting color", "pairs", "chain"),
+            ("Add pair comparisons and height ties", "pairs", "top"),
+        ]
+        table(["Decision", "Difference", "2", "3", "4", "5"],
+              ([label, f"{a} minus {b}"] + [delta(data, s, "mix", error, a, b) for s in SIZES]
+               for label, a, b in comparisons))
     print("\n## Win shares by opponent")
     for pool, error in CELLS:
         print(f"\n### {pool.capitalize()} with {error}% mistakes")
@@ -149,6 +161,7 @@ def markdown(data, games, seeds):
     print("\n## Occasional slips\n")
     print("Both sides face the mix at 5% opponent mistakes. On 5% of rolls the tested player")
     print("uses the fallback for that whole roll. Change is slipped minus normal.")
+    print("For full-time use of the fallback, compare the [paired differences](#what-did-the-extra-decisions-buy) above.")
     table(["Players", "Rule", "Fallback", "Normal", "Slipped", "Change"],
           ([s, p, f, data[s, "normal", 5, p, ""], data[s, "slipped", 5, p, ""], data[s, "change", 5, p, f]]
            for s in SIZES for p, f in SLIPS.items()))

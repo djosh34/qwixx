@@ -55,37 +55,37 @@ Paired changes against the equal mix. A positive number favors the first rule.
 
 ### Mix with 0% mistakes
 
-| Difference | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|
-| open minus flat | 4.70 ± 0.34 | 10.93 ± 0.38 | 12.71 ± 0.39 | 12.99 ± 0.38 |
-| top minus open | 1.40 ± 0.24 | 1.46 ± 0.26 | 1.45 ± 0.26 | 1.51 ± 0.25 |
-| tall minus top | 0.48 ± 0.23 | 0.89 ± 0.25 | 1.03 ± 0.26 | 0.97 ± 0.25 |
-| rescue minus tall | 0.79 ± 0.14 | 0.95 ± 0.14 | 0.92 ± 0.13 | 0.78 ± 0.12 |
-| double minus rescue | 0.63 ± 0.20 | 0.92 ± 0.21 | 0.90 ± 0.20 | 0.87 ± 0.18 |
-| chain minus double | 0.78 ± 0.15 | 0.69 ± 0.15 | 0.58 ± 0.14 | 0.48 ± 0.13 |
-| pairTop minus top | 2.58 ± 0.20 | 3.01 ± 0.21 | 2.87 ± 0.20 | 2.51 ± 0.18 |
-| pairs minus tall | 2.49 ± 0.21 | 2.96 ± 0.21 | 2.77 ± 0.20 | 2.43 ± 0.18 |
-| cap minus pairs | 0.64 ± 0.12 | -0.08 ± 0.12 | -0.22 ± 0.10 | -0.24 ± 0.10 |
-| pairs minus pairTop | 0.39 ± 0.22 | 0.84 ± 0.25 | 0.92 ± 0.26 | 0.89 ± 0.25 |
-| pairs minus chain | 0.29 ± 0.21 | 0.40 ± 0.22 | 0.37 ± 0.21 | 0.30 ± 0.20 |
-| pairs minus top | 2.96 ± 0.27 | 3.85 ± 0.29 | 3.79 ± 0.29 | 3.40 ± 0.28 |
+| Decision | Difference | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Allow three skips to open | open minus flat | 4.70 ± 0.34 | 10.93 ± 0.38 | 12.71 ± 0.39 | 12.99 ± 0.38 |
+| Count only skipped 4 through 10 | top minus open | 1.40 ± 0.24 | 1.46 ± 0.26 | 1.45 ± 0.26 | 1.51 ± 0.25 |
+| Count crosses to break ties | tall minus top | 0.48 ± 0.23 | 0.89 ± 0.25 | 1.03 ± 0.26 | 0.97 ± 0.25 |
+| Compare rescues and favor taller rows | rescue minus tall | 0.79 ± 0.14 | 0.95 ± 0.14 | 0.92 ± 0.13 | 0.78 ± 0.12 |
+| Look for a same-row follow-up | double minus rescue | 0.63 ± 0.20 | 0.92 ± 0.21 | 0.90 ± 0.20 | 0.87 ± 0.18 |
+| Protect the best color | chain minus double | 0.78 ± 0.15 | 0.69 ± 0.15 | 0.58 ± 0.14 | 0.48 ± 0.13 |
+| Compare pairs, ties by row order | pairTop minus top | 2.58 ± 0.20 | 3.01 ± 0.21 | 2.87 ± 0.20 | 2.51 ± 0.18 |
+| Compare pairs, ties by height | pairs minus tall | 2.49 ± 0.21 | 2.96 ± 0.21 | 2.77 ± 0.20 | 2.43 ± 0.18 |
+| Limit costly rescues | cap minus pairs | 0.64 ± 0.12 | -0.08 ± 0.12 | -0.22 ± 0.10 | -0.24 ± 0.10 |
+| Use height ties when comparing pairs | pairs minus pairTop | 0.39 ± 0.22 | 0.84 ± 0.25 | 0.92 ± 0.26 | 0.89 ± 0.25 |
+| Compare pairs instead of protecting color | pairs minus chain | 0.29 ± 0.21 | 0.40 ± 0.22 | 0.37 ± 0.21 | 0.30 ± 0.20 |
+| Add pair comparisons and height ties | pairs minus top | 2.96 ± 0.27 | 3.85 ± 0.29 | 3.79 ± 0.29 | 3.40 ± 0.28 |
 
 ### Mix with 10% mistakes
 
-| Difference | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|
-| open minus flat | 3.78 ± 0.31 | 10.43 ± 0.38 | 13.49 ± 0.39 | 14.79 ± 0.40 |
-| top minus open | 1.26 ± 0.21 | 1.43 ± 0.24 | 1.54 ± 0.25 | 1.67 ± 0.25 |
-| tall minus top | 0.29 ± 0.20 | 0.77 ± 0.24 | 0.97 ± 0.25 | 1.01 ± 0.26 |
-| rescue minus tall | 0.67 ± 0.13 | 0.88 ± 0.14 | 0.86 ± 0.14 | 0.80 ± 0.13 |
-| double minus rescue | 0.51 ± 0.18 | 0.75 ± 0.19 | 0.77 ± 0.19 | 0.78 ± 0.18 |
-| chain minus double | 0.55 ± 0.13 | 0.58 ± 0.14 | 0.53 ± 0.13 | 0.46 ± 0.13 |
-| pairTop minus top | 1.98 ± 0.18 | 2.62 ± 0.20 | 2.62 ± 0.19 | 2.41 ± 0.18 |
-| pairs minus tall | 1.97 ± 0.18 | 2.52 ± 0.20 | 2.51 ± 0.19 | 2.36 ± 0.18 |
-| cap minus pairs | 0.58 ± 0.11 | -0.01 ± 0.12 | -0.23 ± 0.11 | -0.26 ± 0.10 |
-| pairs minus pairTop | 0.29 ± 0.20 | 0.67 ± 0.23 | 0.86 ± 0.25 | 0.96 ± 0.25 |
-| pairs minus chain | 0.24 ± 0.19 | 0.31 ± 0.21 | 0.35 ± 0.20 | 0.32 ± 0.20 |
-| pairs minus top | 2.27 ± 0.24 | 3.30 ± 0.27 | 3.47 ± 0.28 | 3.36 ± 0.28 |
+| Decision | Difference | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Allow three skips to open | open minus flat | 3.78 ± 0.31 | 10.43 ± 0.38 | 13.49 ± 0.39 | 14.79 ± 0.40 |
+| Count only skipped 4 through 10 | top minus open | 1.26 ± 0.21 | 1.43 ± 0.24 | 1.54 ± 0.25 | 1.67 ± 0.25 |
+| Count crosses to break ties | tall minus top | 0.29 ± 0.20 | 0.77 ± 0.24 | 0.97 ± 0.25 | 1.01 ± 0.26 |
+| Compare rescues and favor taller rows | rescue minus tall | 0.67 ± 0.13 | 0.88 ± 0.14 | 0.86 ± 0.14 | 0.80 ± 0.13 |
+| Look for a same-row follow-up | double minus rescue | 0.51 ± 0.18 | 0.75 ± 0.19 | 0.77 ± 0.19 | 0.78 ± 0.18 |
+| Protect the best color | chain minus double | 0.55 ± 0.13 | 0.58 ± 0.14 | 0.53 ± 0.13 | 0.46 ± 0.13 |
+| Compare pairs, ties by row order | pairTop minus top | 1.98 ± 0.18 | 2.62 ± 0.20 | 2.62 ± 0.19 | 2.41 ± 0.18 |
+| Compare pairs, ties by height | pairs minus tall | 1.97 ± 0.18 | 2.52 ± 0.20 | 2.51 ± 0.19 | 2.36 ± 0.18 |
+| Limit costly rescues | cap minus pairs | 0.58 ± 0.11 | -0.01 ± 0.12 | -0.23 ± 0.11 | -0.26 ± 0.10 |
+| Use height ties when comparing pairs | pairs minus pairTop | 0.29 ± 0.20 | 0.67 ± 0.23 | 0.86 ± 0.25 | 0.96 ± 0.25 |
+| Compare pairs instead of protecting color | pairs minus chain | 0.24 ± 0.19 | 0.31 ± 0.21 | 0.35 ± 0.20 | 0.32 ± 0.20 |
+| Add pair comparisons and height ties | pairs minus top | 2.27 ± 0.24 | 3.30 ± 0.27 | 3.47 ± 0.28 | 3.36 ± 0.28 |
 
 ## Win shares by opponent
 
@@ -280,6 +280,7 @@ The first rule receives the reported share. The second gets the rest.
 
 Both sides face the mix at 5% opponent mistakes. On 5% of rolls the tested player
 uses the fallback for that whole roll. Change is slipped minus normal.
+For full-time use of the fallback, compare the [paired differences](#what-did-the-extra-decisions-buy) above.
 
 | Players | Rule | Fallback | Normal | Slipped | Change |
 |---|---|---|---|---|---|
