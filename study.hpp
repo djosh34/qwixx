@@ -3,7 +3,7 @@
 #include "policies.hpp"
 
 inline const Policy styles[] = {
-    {"cautious", 0, 1, 1},
+    {"cautious", 1, 2, 1},
     {"closer", 2, 3, 3, Rule::Closer},
     {"eager", 10, 10, 10}
 };

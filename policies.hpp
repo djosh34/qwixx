@@ -8,7 +8,7 @@
 
 enum class Rule {
     Basic, Guard, Main, FixedMain, Read, ReadAlways, Rare, Fast, FixedFast,
-    Reserve, Edges, Ladder, Gates, Watch, Clock, Combined, Keepers, TwoOnly,
+    Reserve, Edges, Short, Ready, Fewest, Near, Reroute, Protect, First, Ladder, Gates, Watch, Clock, Combined, Keepers, TwoOnly,
     Last, Hot, Closer
 };
 enum class Mode { Sequential, Rescue, Pairs };
@@ -19,6 +19,7 @@ struct Policy {
     Rule rule = Rule::Basic;
     Mode mode = Mode::Sequential;
     bool sheet_order = false;
+    int cap = 10;
 };
 
 inline std::vector<Policy> proposals() {
@@ -59,6 +60,27 @@ inline std::vector<Policy> openings() {
             field.push_back({prefix + "E" + std::to_string(h), h,h,h,Edges,mode});
         field.push_back({prefix + "T", 1,3,1,Basic,mode,true});
         field.push_back({prefix + "ET", 1,1,1,Edges,mode,true});
+    }
+    return field;
+}
+
+inline std::vector<Policy> refine() {
+    using enum Rule;
+    using enum Mode;
+    std::vector<Policy> field;
+    for (Mode mode : {Sequential, Rescue, Pairs}) {
+        std::string prefix = mode == Pairs ? "P" : mode == Rescue ? "R" : "S";
+        for (auto [name, rule] : {std::pair{"edges",Edges}, {"short",Short}, {"four",Ready},
+                                  {"fresh",Fewest}, {"near",Near}, {"first",First}})
+            field.push_back({prefix + name,1,1,1,rule,mode});
+        for (int cap = 1; cap <= 4; ++cap)
+            field.push_back({prefix + "cap" + std::to_string(cap),1,1,1,Edges,mode,false,cap});
+        field.push_back({prefix + "tight",1,1,0,Edges,mode});
+        field.push_back({prefix + "loose",1,1,2,Edges,mode});
+        if (mode != Pairs) {
+            field.push_back({prefix + "reroute",1,1,1,Reroute,mode});
+            field.push_back({prefix + "protect",1,1,1,Protect,mode});
+        }
     }
     return field;
 }
@@ -177,9 +199,14 @@ struct Decision {
         int group = 0;
         if (main_rows() || keepers()) group = main(r) == rescue;
         if (p.rule == Rule::Closer && !rescue) group = -std::min(n, 4);
+        if (p.rule == Rule::Fewest && !rescue) group = n;
+        if (p.rule == Rule::First && !rescue) group = -n;
         if (rescue && gates() && breaks_ladder(s, m)) group = 1 + n;
         int height = p.sheet_order ? 0 : (rescue && p.mode != Mode::Rescue ? n : -n);
-        return {1, group, gap(s, m), int(!rescue && gates() && n != 4), height, r, m.pos};
+        if (p.rule == Rule::Short && !rescue) height = n;
+        int tie = int(!rescue && (gates() || p.rule == Rule::Ready) && n != 4);
+        if (p.rule == Rule::Near) tie = m.pos - s.last[r];
+        return {1, group, gap(s, m), tie, height, r, m.pos};
     }
 
     Mark best(const Sheet& s, bool white, bool rescue = false, Mark protect = {}) const {
@@ -189,6 +216,7 @@ struct Decision {
             if (m.lock()) {
                 if (!take_lock(s, m, white)) continue;
             } else if (rescue) {
+                if (s.misses < 3 && gap(s, m) > p.cap) continue;
                 if (gates() && breaks_ladder(s, m) && s.misses < 2) continue;
                 if (keepers() && main(m.row) && gap(s, m) > 3 && s.misses < 3) continue;
             } else {
@@ -229,6 +257,11 @@ struct Decision {
         Mark w = best(s, true);
         if (!active || w.lock()) return w;
         if (p.mode == Mode::Pairs) return pair_white(s);
+        if (w.pos && (p.rule == Rule::Reroute || p.rule == Rule::Protect)) {
+            Mark c = best(s, false);
+            Mark other = best(s, true, false, c);
+            if (other.pos || (p.rule == Rule::Protect && c.pos && (c.lock() || gap(s,c) < gap(s,w)))) return other;
+        }
         if (p.mode == Mode::Rescue) {
             Mark c = best(s, false);
             if (!w.pos && !c.pos) return rescue_white(s);

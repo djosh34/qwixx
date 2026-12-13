@@ -48,13 +48,14 @@ int main(int argc, char** argv) {
     int games;
     uint64_t seed;
     if ((argc != 3 && argc != 4) || !parse(argv[1], games) || games < 2 || !parse(argv[2], seed)) {
-        std::cerr << "usage: study GAMES_PER_CELL SEED [openings]\n";
+        std::cerr << "usage: study GAMES_PER_CELL SEED [openings|refine]\n";
         return 1;
     }
     Random rng{seed};
     std::cout.precision(16);
     std::cout << "players,pool,error,policy,versus,games,sum,squares\n";
-    auto field = argc == 4 ? openings() : proposals();
+    std::string_view stage = argc == 4 ? argv[3] : "ideas";
+    auto field = stage == "refine" ? refine() : stage == "openings" ? openings() : proposals();
     for (int size = 2; size <= 5; ++size) {
         compare(field, size, games, rng, "mix", 5, false);
         compare(field, size, games, rng, "field", 0, false);
