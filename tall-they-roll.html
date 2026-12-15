@@ -54,8 +54,8 @@
     .roll .sum { font-size: 3.5rem; font-weight: 900; line-height: .8 }
 
     /* The quick sheet. Black type and a black line on white, rows in their own colors.
-       A heavy rule closes it off from the page below. */
-    .quick { --bg: var(--paper); --fg: var(--ink); --dim: #444; background: var(--bg); color: var(--fg); padding: .7rem var(--gutter) 1.4rem; border-bottom: .3rem solid }
+       The one heavy rule on the sheet closes it off from the page below. */
+    .quick { --bg: var(--paper); --fg: var(--ink); --dim: #444; background: var(--bg); color: var(--fg); padding: .7rem var(--gutter) 2rem; border-bottom: .6rem solid }
     .top { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .3rem .75rem }
     .tactic { font-size: .9rem; color: var(--dim) }
     .swap { display: flex; align-items: center; gap: .4rem; min-height: 2.25rem; padding: 0 .8rem; border: .13rem solid; border-radius: 2rem; font-size: .95rem; font-weight: 700; line-height: 1.1; text-decoration: none }
@@ -65,7 +65,7 @@
     .others { display: flex; align-items: center; gap: .5rem; color: var(--dim); font-size: .85rem; line-height: 1.1 }
     .others span { position: relative; display: flex; gap: .2rem }
     .others span::after { content: ""; position: absolute; left: -.25rem; right: -.25rem; top: 46%; border-top: .2rem solid var(--fg); transform: rotate(-9deg) }
-    .others .die { width: 1.45rem }
+    .others .die { width: 1.45rem; --face: #fff; --edge: var(--side); --pip: var(--side) }
     .lead { margin-top: .55rem; max-width: 30em; line-height: 1.3; text-wrap: pretty }
     .pairs { display: grid; gap: .4rem; margin-top: .65rem }
     .pairs li { display: grid; grid-template-columns: 1.05rem auto 1fr; align-items: center; gap: .6rem }
@@ -234,7 +234,7 @@
     .key .row { --n: 1; width: 1.96em; margin: 0; padding: .3em; border-radius: .4em; font-size: 1.1rem }
     .key .row::after { content: none }
     .more > section { padding-top: 1.6rem }
-    .more > section + section { margin-top: 2.2rem; padding-top: .9rem; border-top: .3rem solid }
+    .more > section + section { margin-top: 2.2rem; padding-top: 1rem; border-top: .13rem solid }
     .more h2 { font-size: 2.05rem; font-weight: 900; text-wrap: balance }
     .more h3 { margin-top: 1.5rem; font: 700 1.25rem/1.2 var(--text); text-wrap: balance }
     .more h2 + h3, .more h2 + .cols h3 { margin-top: .9rem }
@@ -267,7 +267,7 @@
     figure svg { display: block; width: 100%; max-width: 22rem; height: auto; margin-top: .8rem }
     figure text { font-family: var(--tall); font-weight: 800 }
     figcaption { max-width: 34em; margin-top: .5rem; text-wrap: pretty }
-    .foot { margin-top: 2.4rem; padding-top: 1rem; border-top: .3rem solid var(--ink); font-size: .95rem; color: var(--grey) }
+    .foot { margin-top: 2.4rem; padding-top: 1rem; border-top: .13rem solid var(--ink); font-size: .95rem; color: var(--grey) }
     .more .foot { max-width: none }
 
     @media (min-width: 46rem) {
@@ -284,7 +284,7 @@
       html { font-size: clamp(max(87.5%, min(100%, 2.1vh)), min(1.2vw, 1.85vh), 137.5%) }
       main { display: grid; grid-template-columns: minmax(28rem, 2fr) 3fr; max-width: 104rem; margin: auto }
       .quick { position: sticky; bottom: 0; align-self: end; min-height: 100vh; padding: 1.1rem 2.5rem 1.4rem; border-bottom: 0 }
-      .more { min-height: 100vh; padding: 0 3rem 3.5rem; border-left: .3rem solid }
+      .more { min-height: 100vh; padding: 0 3rem 3.5rem; box-shadow: inset .45rem 0 var(--ink) }
       .more > * { max-width: 50rem }
       .sheet, .rule > .row, .rule > .tag { max-width: 22rem }
       .rule > .row { font-size: min(5.2cqi, 1.144rem) }
@@ -301,7 +301,8 @@
       html { font-size: var(--print, 7.4pt) }
       body { line-height: 1.3 }
       main { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0 2rem; align-items: start }
-      .quick { --dim: #333; grid-column: 1 / 6; grid-row: 1 / 4; position: static; min-height: 0; padding: 0; border: 0 }
+      .quick { --dim: #333; grid-column: 1 / 6; grid-row: 1 / 4; position: relative; inset: auto; min-height: 0; padding: 0; border: 0 }
+      .quick::after { content: ""; position: absolute; top: 0; bottom: 0; right: -1.2rem; border-left: .35rem solid }
       .swap { display: none }
       .ladder, .gate { margin-left: .45rem }
       .ladder > li { padding-bottom: 2rem }
@@ -313,7 +314,7 @@
       .more { display: contents }
       .key { grid-column: 6 / -1; grid-row: 1; padding-top: 0 }
       .more > section { padding-top: .7rem }
-      .more > section + section { margin-top: .7rem; padding-top: .4rem; border-top-width: .2rem }
+      .more > section + section { margin-top: .7rem; padding-top: .4rem; border-top-width: .1rem }
       .more h2 { font-size: 1.8rem }
       .more > section:nth-of-type(1) { grid-column: 6 / -1; grid-row: 2 }
       .more > section:nth-of-type(1) .cols { display: block }
@@ -330,12 +331,13 @@
       .tag { flex-direction: column; align-items: start; gap: .15rem; margin: 0 }
       .sums { float: left; grid-template-columns: repeat(5, 2.2rem); gap: .22rem; margin: .5rem 1.2rem .3rem 0; font-size: 1.35rem }
       .sums .die { width: 1.9rem }
+      .sums .pick { outline-offset: -.08rem }
       .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; align-items: start }
       .steps { columns: 2; column-gap: 2rem; margin-top: .6rem }
       .steps li { margin-bottom: .4rem }
       figure svg { max-width: 13.5rem; margin-top: .4rem }
       figcaption { margin-top: .3rem }
-      .foot { grid-column: 1 / -1; margin-top: .7rem; padding-top: .3rem; border-top-width: .2rem }
+      .foot { grid-column: 1 / -1; margin-top: .7rem; padding-top: .3rem; border-top-width: .1rem }
     }
   </style>
   <style>
