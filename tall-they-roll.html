@@ -6,6 +6,7 @@
   <title>Qwixx Tall tactic | Someone else rolls</title>
   <style>
     :root {
+      color-scheme: light;
       --ink: #000;
       --paper: #fff;
       --grey: #595959;
@@ -37,22 +38,24 @@
     a { color: inherit }
     a:focus-visible { outline: .2rem solid; outline-offset: .2rem }
 
-    /* Dice. The face sits on a darker side so each die reads as a solid cube. */
+    /* Dice. The face sits on a darker side so each die reads as a solid cube. White dice
+       get a black edge so they stand out on the white page. */
     .sprite { position: absolute; width: 0; height: 0 }
-    .die { width: 2.6rem; height: auto; flex: none; --face: #fff; --side: #b4b4b4; --pip: #000; --edge: none }
+    .die { width: 2.6rem; height: auto; flex: none; --face: #fff; --side: #b4b4b4; --pip: #000; --edge: var(--ink) }
     .side { fill: var(--side); stroke: var(--edge); stroke-width: 2 }
     .face { fill: var(--face); stroke: var(--edge); stroke-width: 2 }
     .pips { fill: var(--pip) }
-    .die.red { --face: var(--red); --side: var(--red-deep); --pip: #fff }
-    .die.yellow { --face: var(--yellow); --side: var(--yellow-deep) }
-    .die.green { --face: var(--green); --side: var(--green-deep); --pip: #fff }
-    .die.blue { --face: var(--blue); --side: var(--blue-deep); --pip: #fff }
+    .die.red { --face: var(--red); --side: var(--red-deep); --pip: #fff; --edge: none }
+    .die.yellow { --face: var(--yellow); --side: var(--yellow-deep); --edge: none }
+    .die.green { --face: var(--green); --side: var(--green-deep); --pip: #fff; --edge: none }
+    .die.blue { --face: var(--blue); --side: var(--blue-deep); --pip: #fff; --edge: none }
     .roll { display: flex; align-items: center; gap: .4rem }
     .roll .tall { font-size: 2.7rem }
     .roll .sum { font-size: 3.5rem; font-weight: 900; line-height: .8 }
 
-    /* The quick sheet. Black table, white dice, rows in their own colors. */
-    .quick { --bg: var(--ink); --fg: var(--paper); --dim: #d6d6d6; background: var(--bg); color: var(--fg); padding: .7rem var(--gutter) 1.4rem }
+    /* The quick sheet. Black type and a black line on white, rows in their own colors.
+       A heavy rule closes it off from the page below. */
+    .quick { --bg: var(--paper); --fg: var(--ink); --dim: #444; background: var(--bg); color: var(--fg); padding: .7rem var(--gutter) 1.4rem; border-bottom: .3rem solid }
     .top { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .3rem .75rem }
     .tactic { font-size: .9rem; color: var(--dim) }
     .swap { display: flex; align-items: center; gap: .4rem; min-height: 2.25rem; padding: 0 .8rem; border: .13rem solid; border-radius: 2rem; font-size: .95rem; font-weight: 700; line-height: 1.1; text-decoration: none }
@@ -61,8 +64,8 @@
     .table { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .75rem; margin-top: .7rem }
     .others { display: flex; align-items: center; gap: .5rem; color: var(--dim); font-size: .85rem; line-height: 1.1 }
     .others span { position: relative; display: flex; gap: .2rem }
-    .others span::after { content: ""; position: absolute; left: -.25rem; right: -.25rem; top: 46%; border-top: .17rem solid var(--fg); transform: rotate(-9deg) }
-    .others .die { width: 1.45rem; opacity: .6 }
+    .others span::after { content: ""; position: absolute; left: -.25rem; right: -.25rem; top: 46%; border-top: .2rem solid var(--fg); transform: rotate(-9deg) }
+    .others .die { width: 1.45rem }
     .lead { margin-top: .55rem; max-width: 30em; line-height: 1.3; text-wrap: pretty }
     .pairs { display: grid; gap: .4rem; margin-top: .65rem }
     .pairs li { display: grid; grid-template-columns: 1.05rem auto 1fr; align-items: center; gap: .6rem }
@@ -232,8 +235,6 @@
     .key .row::after { content: none }
     .more > section { padding-top: 1.6rem }
     .more > section + section { margin-top: 2.2rem; padding-top: .9rem; border-top: .3rem solid }
-    .more .die { --edge: var(--ink) }
-    .more .die.red, .more .die.yellow, .more .die.green, .more .die.blue { --edge: none }
     .more h2 { font-size: 2.05rem; font-weight: 900; text-wrap: balance }
     .more h3 { margin-top: 1.5rem; font: 700 1.25rem/1.2 var(--text); text-wrap: balance }
     .more h2 + h3, .more h2 + .cols h3 { margin-top: .9rem }
@@ -281,15 +282,15 @@
          sheet still fits. The quick sheet stays beside the page. If it is taller than the
          window it scrolls with the page until its last line shows, then stays there. */
       html { font-size: clamp(max(87.5%, min(100%, 2.1vh)), min(1.2vw, 1.85vh), 137.5%) }
-      body { background: var(--ink) }
       main { display: grid; grid-template-columns: minmax(28rem, 2fr) 3fr; max-width: 104rem; margin: auto }
-      .quick { position: sticky; bottom: 0; align-self: end; min-height: 100vh; padding: 1.1rem 2.5rem 1.4rem }
-      .more { background: var(--paper); min-height: 100vh; padding: 0 3rem 3.5rem }
+      .quick { position: sticky; bottom: 0; align-self: end; min-height: 100vh; padding: 1.1rem 2.5rem 1.4rem; border-bottom: 0 }
+      .more { min-height: 100vh; padding: 0 3rem 3.5rem; border-left: .3rem solid }
       .more > * { max-width: 50rem }
       .sheet, .rule > .row, .rule > .tag { max-width: 22rem }
       .rule > .row { font-size: min(5.2cqi, 1.144rem) }
       .sums { grid-template-columns: repeat(5, 1.9rem); gap: .2rem; font-size: 1.2rem }
       .sums .die { width: 1.65rem }
+      .sums .pick { outline-offset: -.08rem }
       h1 { font-size: 3.5rem }
       .ladder h2 { font-size: 2.2rem }
       .cap, .pairs p { font-size: 1rem }
@@ -300,13 +301,8 @@
       html { font-size: var(--print, 7.4pt) }
       body { line-height: 1.3 }
       main { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0 2rem; align-items: start }
-      .quick { --bg: #fff; --fg: #000; --dim: #333; grid-column: 1 / 6; grid-row: 1 / 4; position: static; min-height: 0; padding: 0 }
-      .top { padding: .5rem .8rem .6rem; background: #000; color: #fff }
-      .top .tactic { color: #fff }
+      .quick { --dim: #333; grid-column: 1 / 6; grid-row: 1 / 4; position: static; min-height: 0; padding: 0; border: 0 }
       .swap { display: none }
-      .die { --edge: #000 }
-      .die.red, .die.yellow, .die.green, .die.blue { --edge: none }
-      .others .die { opacity: 1 }
       .ladder, .gate { margin-left: .45rem }
       .ladder > li { padding-bottom: 2rem }
       .no { bottom: .2rem; height: 1.45rem }
