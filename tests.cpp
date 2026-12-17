@@ -83,11 +83,55 @@ void decisions() {
     for (uint64_t seed = 0; seed < 100; ++seed)
         check(sample(3, Pairs, others, seed) == sample(3, Pairs, others, seed, true, Pairs), "paired streams");
 }
+
+// The worked examples drawn on tall-they-roll.html and tall-you-roll.html.
+// Red and yellow number n sits at position n - 1, green and blue at 13 - n.
+void sheets() {
+    Table t{4};
+    auto tall = [&](Roll dice) { return Decision{Policy::Tall, t, dice}; };
+
+    // Someone else rolls a white 9. Red 2-6, yellow 4-7, green 12-11, blue empty.
+    Sheet s{{5,6,2,0},{5,4,2,0}};
+    Decision nine = tall({4,5,{1,1,1,1}});
+    check(nine.cost(s, {0,8}) == 2 && nine.cost(s, {1,8}) == 1 && nine.cost(s, {2,4}) == 1 &&
+          nine.cost(s, {3,4}) == 1, "white 9 holes");
+    Mark m = nine.white(s, false);
+    check(m.row == 1 && m.pos == 8, "white 9 goes to yellow");
+
+    // A white 7 on an empty sheet costs three holes everywhere.
+    Decision seven = tall({3,4,{1,1,1,1}});
+    check(seven.cost({}, {0,6}) == 3 && seven.cost({}, {3,6}) == 3 && !seven.white({}, false).pos,
+          "pass on white 7");
+
+    // You roll white 6 and 1 with red 6, yellow 3, green 2, blue 4. Red has 2-5.
+    s = Sheet{{4},{4}};
+    Decision lock = tall({6,1,{6,3,2,4}});
+    m = lock.white(s, true);
+    check(m.row == 0 && m.pos == 6 && lock.cost(s, m) == 1, "white 7 is red's fifth cross");
+    s.add(m);
+    m = lock.color(s, false);
+    check(m.row == 0 && m.lock(), "red 12 locks on color");
+    s.add(m);
+    check(s.count[0] == 7 && s.score() == 28, "lock takes red from 10 points to 28");
+
+    // You roll two white 3s with red 5, yellow 4, green 3, blue 1.
+    // Red 2-3, yellow empty, green 12-10, blue 12.
+    s = Sheet{{2,0,3,1},{2,0,3,1}};
+    Decision rescue = tall({3,3,{5,4,3,1}});
+    check(rescue.cost(s, {0,5}) == 2 && rescue.cost(s, {1,5}) == 2 && rescue.cost(s, {2,7}) == 3 &&
+          rescue.cost(s, {3,7}) == 4 && !rescue.white(s, true).pos, "white 6 fits nowhere");
+    check(rescue.cost(s, {0,7}) == 4 && rescue.cost(s, {1,6}) == 3 && rescue.cost(s, {2,7}) == 3 &&
+          rescue.cost(s, {3,9}) == 6, "rescue holes");
+    check(!rescue.color(s, false).pos, "no color fits the limit");
+    m = rescue.color(s, true);
+    check(m.row == 1 && m.pos == 6, "rescue takes yellow 7, the emptier row");
+}
 }
 
 int main() {
     rules();
     timing();
     decisions();
+    sheets();
     return errors != 0;
 }
